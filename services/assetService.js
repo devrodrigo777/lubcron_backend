@@ -1,5 +1,35 @@
 const { prisma } = require('../config/db');
 
+function normalizeDosageForBackend(rawQty, rawUnit) {
+  let qty = 0;
+  if (typeof rawQty === 'number') {
+    qty = rawQty;
+  } else if (rawQty !== null && rawQty !== undefined && rawQty !== '') {
+    const parsed = parseFloat(String(rawQty).replace(',', '.'));
+    qty = isNaN(parsed) ? 0 : parsed;
+  }
+
+  const u = (rawUnit || '').trim().toLowerCase();
+
+  if (u === 'l' || u === 'litro' || u === 'litros') {
+    return { quantity: Math.round(qty * 1000 * 1000) / 1000, quantityUnit: 'ml' };
+  }
+  if (u === 'ml' || u === 'mililitro' || u === 'mililitros') {
+    return { quantity: qty, quantityUnit: 'ml' };
+  }
+  if (u === 'kg' || u === 'quilograma' || u === 'quilogramas') {
+    return { quantity: Math.round(qty * 1000 * 1000) / 1000, quantityUnit: 'g' };
+  }
+  if (u === 't' || u === 'ton' || u === 'tonelada' || u === 'toneladas') {
+    return { quantity: Math.round(qty * 1000000 * 1000) / 1000, quantityUnit: 'g' };
+  }
+  if (u === 'g' || u === 'grama' || u === 'gramas') {
+    return { quantity: qty, quantityUnit: 'g' };
+  }
+
+  return { quantity: qty, quantityUnit: u || 'g' };
+}
+
 class AssetService {
   /**
    * Safe area creation inside tenant.
@@ -132,26 +162,15 @@ class AssetService {
       ? parseFloat(pointData.tempLimit) 
       : null;
 
-    let parsedQty = 0;
-    if (pointData.quantity !== undefined && pointData.quantity !== null && pointData.quantity !== '') {
-      if (typeof pointData.quantity === 'number') {
-        parsedQty = pointData.quantity;
-      } else {
-        const valStr = String(pointData.quantity).replace(',', '.');
-        const parsed = parseFloat(valStr);
-        if (!isNaN(parsed)) {
-          parsedQty = parsed;
-        }
-      }
-    }
+    const dosageNorm = normalizeDosageForBackend(pointData.quantity, pointData.quantityUnit);
 
     const createdPt = await prisma.lubricationPoint.create({
       data: {
         equipmentId,
         name: pointData.name,
         lubricantId: resolvedLubeId,
-        quantity: parsedQty,
-        quantityUnit: pointData.quantityUnit || 'g',
+        quantity: dosageNorm.quantity,
+        quantityUnit: dosageNorm.quantityUnit,
         frequencyDays: parseInt(pointData.frequencyDays !== undefined && pointData.frequencyDays !== null && pointData.frequencyDays !== '' ? pointData.frequencyDays : '30', 10),
         serviceType: pointData.serviceType || 'LUBRIFICACAO',
         numPoints: parseInt(pointData.numPoints !== undefined && pointData.numPoints !== null && pointData.numPoints !== '' ? pointData.numPoints : '1', 10),
@@ -767,14 +786,14 @@ class AssetService {
     }
 
     let updatedQty = undefined;
-    if (data.quantity !== undefined) {
-      if (typeof data.quantity === 'number') {
-        updatedQty = data.quantity;
-      } else {
-        const valStr = String(data.quantity).replace(',', '.');
-        const parsed = parseFloat(valStr);
-        updatedQty = isNaN(parsed) ? 0 : parsed;
-      }
+    let updatedUnit = undefined;
+    if (data.quantity !== undefined || data.quantityUnit !== undefined) {
+      const originalPt = await prisma.lubricationPoint.findUnique({ where: { id } });
+      const rawQ = data.quantity !== undefined ? data.quantity : (originalPt ? originalPt.quantity : 0);
+      const rawU = data.quantityUnit !== undefined ? data.quantityUnit : (originalPt ? originalPt.quantityUnit : 'g');
+      const norm = normalizeDosageForBackend(rawQ, rawU);
+      updatedQty = norm.quantity;
+      updatedUnit = norm.quantityUnit;
     }
 
     const original = await prisma.lubricationPoint.findUnique({ where: { id } });
@@ -784,7 +803,7 @@ class AssetService {
         name: data.name,
         lubricantId: resolvedLubeId || undefined,
         quantity: updatedQty,
-        quantityUnit: data.quantityUnit || undefined,
+        quantityUnit: updatedUnit,
         frequencyDays: data.frequencyDays !== undefined ? parseInt(data.frequencyDays, 10) : undefined,
         serviceType: data.serviceType || undefined,
         numPoints: data.numPoints !== undefined ? parseInt(data.numPoints, 10) : undefined,
