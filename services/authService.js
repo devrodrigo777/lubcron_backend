@@ -13,21 +13,35 @@ class AuthService {
       throw new Error('E-mail e senha são obrigatórios para realizar o login.');
     }
 
-    // 1. Fetch user and get the respective company details
-    const cleanEmail = email.toLowerCase().trim();
+    // 1. Fetch user by email or username based on email format regex
+    const cleanInput = email.toLowerCase().trim();
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const isEmailFormat = emailRegex.test(cleanInput);
+
+    // 2. Safely fetch user by email or username and by company
     const user = await prisma.user.findFirst({
       where: {
+        tenant: {
+          is: { companyId }
+        },
         OR: [
-          { email: cleanEmail },
           {
-            AND: [
-              { username: cleanEmail },
-              { NOT: { username: "" } }
-            ]
+            email: {
+              equals: cleanInput,
+              mode: 'insensitive'
+            }
+          },
+          {
+            username: {
+              equals: cleanInput,
+              mode: 'insensitive'
+            }
           }
         ]
       },
-      include: { tenant: true }
+      include: {
+        tenant: true
+      }
     });
 
     if (!user) {
