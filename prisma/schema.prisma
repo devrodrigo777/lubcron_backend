@@ -53,7 +53,7 @@ model Tenant {
 model User {
   id          String   @id @default(uuid())
   email       String   @unique
-  username    String   @default("")
+  username    String?   
   name        String
   password    String   @default("")
   role        String   @default("TECHNICIAN") // TECHNICIAN, ADMIN, SUPER
@@ -70,6 +70,7 @@ model User {
   assetCheckLogs AssetCheckLog[]
   notifications Notification[]
 
+  @@unique([tenantId, username])
   @@map("users")
 }
 
