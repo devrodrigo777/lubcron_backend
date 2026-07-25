@@ -16,7 +16,6 @@ class AuthService {
     // 1. Fetch user by email or username based on email format regex
     const cleanInput = email.toLowerCase().trim();
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    const isEmailFormat = emailRegex.test(cleanInput);
 
     // 2. Safely fetch user by email or username and by company
     const user = await prisma.user.findFirst({
