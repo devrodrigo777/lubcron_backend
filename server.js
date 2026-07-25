@@ -55,7 +55,7 @@ const maintenanceMiddleware = async (req, res, next) => {
           maintenance: true,
           maintenanceStart: settings.maintenanceStart,
           maintenanceEnd: settings.maintenanceEnd,
-          message: 'Aplicação em Manutenção Técnica Programada.'
+          message: 'Manutenção técnica no software em andamento. Tente acessar mais tarde.'
         });
       }
     }
