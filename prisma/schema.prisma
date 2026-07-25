@@ -1,0 +1,560 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Tenant {
+  id          String   @id @default(uuid())
+  name        String
+  companyId   String   @unique @default("") // Slug (e.g. "alimentos-sa")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Core hierarchical mappings
+  users               User[]
+  areas               Area[]
+  equipments          Equipment[]
+  lubricants          Lubricant[]
+  points              LubricationPoint[]
+  workOrders          WorkOrder[]
+  executions          Execution[]
+  taskActions         TaskAction[]
+  scheduledTasks      ScheduledTask[]
+  tickets             SupportTicket[]
+  alerts              EquipmentAlert[]
+  alertLogs           AlertLogEntry[]
+  sustainabilityLogs  SustainabilityLog[]
+  notifications       Notification[]
+  assetCheckLogs      AssetCheckLog[]
+
+  // Accessory master mappings
+  manufacturers       Manufacturer[]
+  serviceConditions   ServiceCondition[]
+  holidays            Holiday[]
+  materialTypes       MaterialType[]
+  materials           Material[]
+  reasons             Reason[]
+  services            Service[]
+  lubricationSystems  LubricationSystem[]
+  serviceTypes        ServiceType[]
+  operationStates     OperationState[]
+  shiftScheduleOnExecution Boolean @default(true)
+  notificationRules        String   @default("[]")
+  operatingDays            String   @default("[1,2,3,4,5]")
+  tolerancePolicy          String   @default("{}")
+
+  @@map("tenants")
+}
+
+model User {
+  id          String   @id @default(uuid())
+  email       String   @unique
+  username    String   @default("")
+  name        String
+  password    String   @default("")
+  role        String   @default("TECHNICIAN") // TECHNICIAN, ADMIN, SUPER
+  permissions String   @default("") // comma-separated strings (e.g. assets,calendar,alerts,lubricants,reports,support,field,admin)
+  allowedAssets String? @default("") // comma-separated IDs of allowed Areas, Equipments, or Points for field app
+  sessionTimeoutMinutes Int @default(15)
+  tenantId    String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  clearedNotificationIds String? @default("")
+
+  tickets     SupportTicket[]
+  assetCheckLogs AssetCheckLog[]
+  notifications Notification[]
+
+  @@map("users")
+}
+
+model Area {
+  id         String   @id @default(uuid())
+  name       String
+  orderIndex Int      @default(0)
+  tenantId   String
+  tenant     Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  isDeleted  Boolean  @default(false)
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  equipments Equipment[]
+
+  @@index([tenantId])
+  @@map("areas")
+}
+
+model Equipment {
+  id         String   @id @default(uuid())
+  name       String
+  tag        String?
+  parentId   String?  // References self or other hierarchy structures
+  areaId     String
+  area       Area     @relation(fields: [areaId], references: [id], onDelete: Cascade)
+  orderIndex Int      @default(0)
+  tenantId   String
+  tenant     Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  isDeleted  Boolean  @default(false)
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  points    LubricationPoint[]
+  alerts    EquipmentAlert[]
+
+  @@index([areaId])
+  @@index([tenantId])
+  @@map("equipments")
+}
+
+model Lubricant {
+  id           String   @id @default(uuid())
+  name         String
+  type         String   @default("GREASE") // OIL, GREASE
+  manufacturer String   @default("")
+  pricePerUnit Float?
+  trackStock   Boolean  @default(false)
+  trackWaste   Boolean  @default(false)
+  wastePricePerLiter Float? @default(0.0)
+  currentStock Float    @default(0.0)
+  minimumStock Float    @default(0.0)
+  quantityUnit String   @default("l")
+  tenantId     String
+  tenant       Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  isDeleted    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  points             LubricationPoint[]
+  sustainabilityLogs SustainabilityLog[]
+
+  @@index([tenantId])
+  @@map("lubricants")
+}
+
+model SustainabilityLog {
+  id           String    @id @default(uuid())
+  lubricantId  String
+  lubricant    Lubricant @relation(fields: [lubricantId], references: [id], onDelete: Cascade)
+  type         String    // STOCK_IN, STOCK_OUT, WASTE_GENERATED
+  quantity     Float
+  performedBy  String    @default("Sistema")
+  performedAt  DateTime  @default(now())
+  notes        String?
+  unitPrice    Float?    @default(0.0)
+  totalPrice   Float?    @default(0.0)
+  tenantId     String
+  tenant       Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([lubricantId])
+  @@index([tenantId])
+  @@map("sustainability_logs")
+}
+
+model LubricationPoint {
+  id                     String   @id @default(uuid())
+  name                   String
+  equipmentId            String
+  equipment              Equipment @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
+  lubricantId            String
+  lubricant              Lubricant @relation(fields: [lubricantId], references: [id], onDelete: Cascade)
+  orderIndex             Int      @default(0)
+  quantity               Float    @default(0)
+  quantityUnit           String   @default("g") // g, ml, kg, l
+  frequencyDays          Int      @default(30)
+  serviceType            String   @default("LUBRIFICACAO") // TROCA, LUBRIFICACAO, CHECAGEM
+  numPoints              Int      @default(1)
+  duration               String   @default("00:15") // hh:mm
+  pointType              String   @default("ROTINA") // ROTINA, INADIAVEL
+  startDate              String   @default("")
+  tempNormal             Float?
+  tempLimit              Float?
+  requiresDeenergization Boolean  @default(false)
+  operationState         String   @default("EM_OPERACAO") // EM_OPERACAO, PARADO
+  lubricationMethod      String   @default("")
+  lastPerformedAt        DateTime?
+  tenantId               String
+  tenant                 Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  isDeleted              Boolean  @default(false)
+  isActive               Boolean  @default(true)
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  executions             Execution[]
+  taskActions            TaskAction[]
+  scheduledTasks         ScheduledTask[]
+
+  @@index([equipmentId])
+  @@index([lubricantId])
+  @@index([tenantId])
+  @@map("lubrication_points")
+}
+
+model WorkOrder {
+  id           String   @id @default(uuid())
+  date         String   // YYYY-MM-DD
+  status       String   @default("OPEN") // OPEN, IN_PROGRESS, CLOSED
+  technicianId String?
+  tenantId     String
+  tenant       Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  executions   Execution[]
+
+  @@index([tenantId])
+  @@map("work_orders")
+}
+
+model Execution {
+  id                          String            @id @default(uuid())
+  workOrderId                 String?
+  workOrder                   WorkOrder?        @relation(fields: [workOrderId], references: [id], onDelete: Cascade)
+  pointId                     String
+  point                       LubricationPoint  @relation(fields: [pointId], references: [id], onDelete: Cascade)
+  tenantId                    String
+  tenant                      Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  status                      String            @default("EXECUTED") // EXECUTED, NOT_EXECUTED, REPROGRAMMED
+  failureReason               String?
+  photoUrl                    String?
+  performedAt                 DateTime          @default(now())
+  technicianName              String
+  technicianId                String
+  quantity                    String?
+  duration                    Int               @default(15)
+  temperature                 Float?
+  wasDeenergized              Boolean?
+  requiresDeenergization      Boolean?          @default(false)
+  deenergizationJustification String?
+  pricePerUnit                Float?            @default(0.0)
+  totalPrice                  Float?            @default(0.0)
+  pointName                   String?
+  equipmentName               String?
+  areaName                    String?
+  lubricantName               String?
+  lubricantUnit               String?
+  createdAt                   DateTime          @default(now())
+
+  @@index([pointId])
+  @@index([tenantId])
+  @@index([workOrderId])
+  @@map("executions")
+}
+
+model TaskAction {
+  id                 String           @id @default(uuid())
+  pointId            String
+  point              LubricationPoint @relation(fields: [pointId], references: [id], onDelete: Cascade)
+  date               String           // Original scheduled date YYYY-MM-DD
+  action             String           // CANCEL, REPROGRAM
+  reason             String
+  reprogrammedToDate String?          // YYYY-MM-DD
+  performedAt        DateTime         @default(now())
+  userName           String
+  tenantId           String
+  tenant             Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  createdAt          DateTime         @default(now())
+
+  @@index([pointId])
+  @@index([tenantId])
+  @@map("task_actions")
+}
+
+model SupportTicket {
+  id        String   @id @default(uuid())
+  subject   String
+  message   String
+  status    String   @default("OPEN") // OPEN, IN_PROGRESS, RESOLVED
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([tenantId])
+  @@map("support_tickets")
+}
+
+model EquipmentAlert {
+  id            String   @id @default(uuid())
+  equipmentId   String
+  equipment     Equipment @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
+  equipmentName String
+  areaId        String
+  areaName      String
+  type          String   // OIL_LEAK, VIBRATION, CRITICAL_POSTPONEMENT
+  severity      String   @default("CRITICAL")
+  status        String   @default("PENDING") // PENDING, RESOLVED
+  description   String
+  details       String?
+  evidencePhoto String?
+  triggeredBy   String
+  triggeredAt   DateTime @default(now())
+  resolvedBy    String?
+  resolvedAt    DateTime?
+  tenantId      String
+  tenant        Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  pointId       String?
+  pointName     String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  logEntries    AlertLogEntry[]
+
+  @@index([equipmentId])
+  @@index([tenantId])
+  @@map("equipment_alerts")
+}
+
+model AlertLogEntry {
+  id             String         @id @default(uuid())
+  alertId        String
+  alert          EquipmentAlert @relation(fields: [alertId], references: [id], onDelete: Cascade)
+  action         String         // TRIGGERED, STATUS_CHANGED, EVIDENCE_ADDED
+  previousStatus String?
+  newStatus      String         // PENDING, RESOLVED
+  details        String
+  performedBy    String
+  performedAt    DateTime       @default(now())
+  tenantId       String
+  tenant         Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  createdAt      DateTime       @default(now())
+
+  @@index([alertId])
+  @@index([tenantId])
+  @@map("alert_log_entries")
+}
+
+model Manufacturer {
+  id        String   @id @default(uuid())
+  name      String
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([tenantId])
+  @@map("manufacturers")
+}
+
+model ServiceCondition {
+  id          String   @id @default(uuid())
+  description String
+  tenantId    String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@index([tenantId])
+  @@map("service_conditions")
+}
+
+model Holiday {
+  id          String   @id @default(uuid())
+  date        String   // YYYY-MM-DD
+  description String
+  tenantId    String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@index([tenantId])
+  @@map("holidays")
+}
+
+model MaterialType {
+  id        String   @id @default(uuid())
+  name      String
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  materials Material[]
+
+  @@index([tenantId])
+  @@map("material_types")
+}
+
+model Material {
+  id             String       @id @default(uuid())
+  name           String
+  code           String
+  materialTypeId String
+  materialType   MaterialType @relation(fields: [materialTypeId], references: [id], onDelete: Cascade)
+  unit           String
+  unitType       String       // LITRO, GRAMA, KG
+  tenantId       String
+  tenant         Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  createdAt      DateTime     @default(now())
+
+  @@index([materialTypeId])
+  @@index([tenantId])
+  @@map("materials")
+}
+
+model Reason {
+  id              String   @id @default(uuid())
+  description     String
+  isNonConformity Boolean  @default(false)
+  tenantId        String
+  tenant          Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  createdAt       DateTime @default(now())
+
+  @@index([tenantId])
+  @@map("reasons")
+}
+
+model Service {
+  id          String   @id @default(uuid())
+  description String
+  hours       Int      @default(0)
+  minutes     Int      @default(0)
+  tenantId    String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@index([tenantId])
+  @@map("services")
+}
+
+model LubricationSystem {
+  id          String   @id @default(uuid())
+  description String
+  tenantId    String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@index([tenantId])
+  @@map("lubrication_systems")
+}
+
+model AccessLog {
+  id          Int      @id @default(autoincrement())
+  ip          String?  @db.VarChar(100)
+  username    String?  @db.VarChar(100)
+  name        String?  @db.VarChar(150)
+  companyName String?  @map("company_name") @db.VarChar(150)
+  accessedAt  DateTime @default(now()) @map("accessed_at")
+
+  @@map("access_logs")
+}
+
+model Notification {
+  id          String    @id @default(uuid())
+  title       String
+  message     String
+  type        String    @default("INFO") // INFO, EXECUTION, ASSETS, LUBRICANTS, USERS
+  read        Boolean   @default(false)
+  tenantId    String
+  tenant      Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  userId      String?
+  user        User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deletedAt   DateTime? // Soft delete timestamp
+  createdAt   DateTime  @default(now())
+
+  @@index([tenantId])
+  @@index([userId])
+  @@map("notifications")
+}
+
+model PushSubscription {
+  id         String   @id @default(uuid())
+  endpoint   String   @unique
+  keys       String   // JSON string containing auth and p256dh
+  userId     String?
+  tenantId   String?
+  userAgent  String?
+  deviceId   String?
+  lastActive DateTime @default(now())
+  createdAt  DateTime @default(now())
+  ipAddress  String?
+
+  @@map("push_subscriptions")
+}
+
+model AssetCheckLog {
+  id            String   @id @default(uuid())
+  targetType    String   // AREA, EQUIPMENT, POINT
+  targetId      String
+  targetName    String   // Name of Area, Equipment or Point
+  problems      String   // Comma-separated problems/issues (e.g. "Dificuldade de acesso, Equipamento sem tag")
+  notes         String?  // Optional notes/observations
+  evidencePhoto String?  // Optional base64/URL evidence photo
+  isProblem     Boolean  @default(false)
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userName      String   // cache user name of tech
+  tenantId      String
+  tenant        Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([targetId])
+  @@index([userId])
+  @@index([tenantId])
+  @@map("asset_check_logs")
+}
+
+model ScheduledTask {
+  id             String           @id @default(uuid())
+  pointId        String
+  point          LubricationPoint @relation(fields: [pointId], references: [id], onDelete: Cascade)
+  date           String           // YYYY-MM-DD
+  status         String           @default("PENDENTE") // PENDENTE, EXECUTADA, ATRASADA, REPROGRAMADA, CANCELADA
+  reprogrammedTo String?          // YYYY-MM-DD (if status is REPROGRAMADA)
+  tenantId       String
+  tenant         Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  @@index([pointId])
+  @@index([date])
+  @@index([tenantId])
+  @@map("scheduled_tasks")
+}
+
+model ServiceType {
+  id        String   @default(uuid())
+  name      String
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([id, tenantId])
+  @@index([tenantId])
+  @@map("service_types")
+}
+
+model OperationState {
+  id        String   @default(uuid())
+  name      String
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([id, tenantId])
+  @@index([tenantId])
+  @@map("operation_states")
+}
+
+model SystemSettings {
+  id               String   @id @default("singleton")
+  appMode          String   @default("PRODUCAO") // PRODUCAO or MANUTENCAO
+  allowlist        String   @default("127.0.0.1,::1")
+  maintenanceStart String?
+  maintenanceEnd   String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@map("system_settings")
+}
+
+
+
+
+

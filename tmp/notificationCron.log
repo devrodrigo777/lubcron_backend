@@ -1,0 +1,1490 @@
+[Push] Chaves VAPID geradas automaticamente.
+[CRON NOTIF] Iniciando rotina de verificação de notificações às: 01/07/2026, 00:00:06
+[CRON NOTIF] Data de referência de hoje: 2026-07-01
+prisma:info Starting a postgresql pool with 17 connections.
+[CRON NOTIF] Encontradas 3 empresas para analisar.
+
+[CRON NOTIF] Analisando empresa: Sistema Admin (admin)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubcron Industrial Demo (demo-tenant)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubtec (b9ede00e-d07e-427c-9cb6-4d947560dd2f)
+[CRON NOTIF] Regras de notificação configuradas: 3
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-05 (aviso em 4 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-05.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-04 (aviso em 3 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-04.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-02 (aviso em 1 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-02.
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Enviando notificação de atrasos: "Alerta: Atividades Atrasadas" - "Sua empresa possui 3 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções."
+[CRON NOTIF] Processamento de verificação concluído com sucesso.
+prisma:info Starting a postgresql pool with 17 connections.
+[Push] Chaves VAPID geradas automaticamente.
+[CRON NOTIF] Iniciando rotina de verificação de notificações às: 01/07/2026, 06:00:05
+[CRON NOTIF] Data de referência de hoje: 2026-07-01
+prisma:info Starting a postgresql pool with 17 connections.
+[CRON NOTIF] Encontradas 3 empresas para analisar.
+
+[CRON NOTIF] Analisando empresa: Sistema Admin (admin)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubcron Industrial Demo (demo-tenant)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubtec (b9ede00e-d07e-427c-9cb6-4d947560dd2f)
+[CRON NOTIF] Regras de notificação configuradas: 3
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-05 (aviso em 4 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-05.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-04 (aviso em 3 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-04.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-02 (aviso em 1 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-02.
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Notificação de atividades atrasadas já enviada hoje para Lubtec. Pulando.
+[CRON NOTIF] Processamento de verificação concluído com sucesso.
+[Push] Chaves VAPID geradas automaticamente.
+[CRON NOTIF] Iniciando rotina de verificação de notificações às: 01/07/2026, 12:00:06
+[CRON NOTIF] Data de referência de hoje: 2026-07-01
+prisma:info Starting a postgresql pool with 17 connections.
+[CRON NOTIF] Encontradas 3 empresas para analisar.
+
+[CRON NOTIF] Analisando empresa: Sistema Admin (admin)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubcron Industrial Demo (demo-tenant)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubtec (b9ede00e-d07e-427c-9cb6-4d947560dd2f)
+[CRON NOTIF] Regras de notificação configuradas: 3
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-05 (aviso em 4 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-05.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-04 (aviso em 3 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-04.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-02 (aviso em 1 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-02.
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Notificação de atividades atrasadas já enviada hoje para Lubtec. Pulando.
+[CRON NOTIF] Processamento de verificação concluído com sucesso.
+[Push] Chaves VAPID geradas automaticamente.
+[CRON NOTIF] Iniciando rotina de verificação de notificações às: 01/07/2026, 18:00:04
+[CRON NOTIF] Data de referência de hoje: 2026-07-01
+prisma:info Starting a postgresql pool with 17 connections.
+[CRON NOTIF] Encontradas 3 empresas para analisar.
+
+[CRON NOTIF] Analisando empresa: Sistema Admin (admin)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubcron Industrial Demo (demo-tenant)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubtec (b9ede00e-d07e-427c-9cb6-4d947560dd2f)
+[CRON NOTIF] Regras de notificação configuradas: 3
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-05 (aviso em 4 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-05.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-04 (aviso em 3 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-04.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-02 (aviso em 1 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-02.
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Notificação de atividades atrasadas já enviada hoje para Lubtec. Pulando.
+[CRON NOTIF] Processamento de verificação concluído com sucesso.
+[CRON NOTIF] Iniciando rotina de verificação de notificações às: 02/07/2026, 00:00:06
+[CRON NOTIF] Data de referência de hoje: 2026-07-02
+prisma:info Starting a postgresql pool with 17 connections.
+[CRON NOTIF] Encontradas 3 empresas para analisar.
+
+[CRON NOTIF] Analisando empresa: Sistema Admin (admin)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubcron Industrial Demo (demo-tenant)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubtec (b9ede00e-d07e-427c-9cb6-4d947560dd2f)
+[CRON NOTIF] Regras de notificação configuradas: 3
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-06 (aviso em 4 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-06.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-05 (aviso em 3 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-05.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-03 (aviso em 1 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-03.
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Enviando notificação de atrasos: "Alerta: Atividades Atrasadas" - "Sua empresa possui 5 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções."
+[CRON NOTIF] Processamento de verificação concluído com sucesso.
+prisma:info Starting a postgresql pool with 17 connections.
+prisma:error 
+Invalid `prisma.pushSubscription.delete()` invocation in
+/home/grupolsa/v1_lubcron_api/services/notificationService.js:171:49
+
+  168 } catch (err) {
+  169   if (err.statusCode === 410 || err.statusCode === 404) {
+  170     // Delete expired subscriptions
+→ 171     await prisma.pushSubscription.delete(
+An operation failed because it depends on one or more records that were required but not found. Record to delete does not exist.
+[CRON NOTIF] Iniciando rotina de verificação de notificações às: 02/07/2026, 06:00:04
+[CRON NOTIF] Data de referência de hoje: 2026-07-02
+prisma:info Starting a postgresql pool with 17 connections.
+[CRON NOTIF] Encontradas 3 empresas para analisar.
+
+[CRON NOTIF] Analisando empresa: Sistema Admin (admin)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubcron Industrial Demo (demo-tenant)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubtec (b9ede00e-d07e-427c-9cb6-4d947560dd2f)
+[CRON NOTIF] Regras de notificação configuradas: 3
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-06 (aviso em 4 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-06.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-05 (aviso em 3 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-05.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-03 (aviso em 1 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-03.
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Notificação de atividades atrasadas já enviada hoje para Lubtec. Pulando.
+[CRON NOTIF] Processamento de verificação concluído com sucesso.
+[CRON NOTIF] Iniciando rotina de verificação de notificações às: 02/07/2026, 12:00:04
+[CRON NOTIF] Data de referência de hoje: 2026-07-02
+prisma:info Starting a postgresql pool with 17 connections.
+[CRON NOTIF] Encontradas 3 empresas para analisar.
+
+[CRON NOTIF] Analisando empresa: Sistema Admin (admin)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubcron Industrial Demo (demo-tenant)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubtec (b9ede00e-d07e-427c-9cb6-4d947560dd2f)
+[CRON NOTIF] Regras de notificação configuradas: 3
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-06 (aviso em 4 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-06.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-05 (aviso em 3 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-05.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-03 (aviso em 1 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-03.
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Notificação de atividades atrasadas já enviada hoje para Lubtec. Pulando.
+[CRON NOTIF] Processamento de verificação concluído com sucesso.
+[CRON NOTIF] Iniciando rotina de verificação de notificações às: 02/07/2026, 18:00:04
+[CRON NOTIF] Data de referência de hoje: 2026-07-02
+prisma:info Starting a postgresql pool with 17 connections.
+[CRON NOTIF] Encontradas 3 empresas para analisar.
+
+[CRON NOTIF] Analisando empresa: Sistema Admin (admin)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubcron Industrial Demo (demo-tenant)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubtec (b9ede00e-d07e-427c-9cb6-4d947560dd2f)
+[CRON NOTIF] Regras de notificação configuradas: 3
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-06 (aviso em 4 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-06.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-05 (aviso em 3 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-05.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-03 (aviso em 1 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-03.
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Notificação de atividades atrasadas já enviada hoje para Lubtec. Pulando.
+[CRON NOTIF] Processamento de verificação concluído com sucesso.
+[CRON NOTIF] Iniciando rotina de verificação de notificações às: 03/07/2026, 00:00:06
+[CRON NOTIF] Data de referência de hoje: 2026-07-03
+prisma:info Starting a postgresql pool with 17 connections.
+[CRON NOTIF] Encontradas 3 empresas para analisar.
+
+[CRON NOTIF] Analisando empresa: Sistema Admin (admin)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubcron Industrial Demo (demo-tenant)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubtec (b9ede00e-d07e-427c-9cb6-4d947560dd2f)
+[CRON NOTIF] Regras de notificação configuradas: 3
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-07 (aviso em 4 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-07.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-06 (aviso em 3 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-06.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-04 (aviso em 1 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-04.
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Enviando notificação de atrasos: "Alerta: Atividades Atrasadas" - "Sua empresa possui 6 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções."
+[CRON NOTIF] Processamento de verificação concluído com sucesso.
+prisma:info Starting a postgresql pool with 17 connections.
+[CRON NOTIF] Iniciando rotina de verificação de notificações às: 03/07/2026, 06:00:05
+[CRON NOTIF] Data de referência de hoje: 2026-07-03
+prisma:info Starting a postgresql pool with 17 connections.
+[CRON NOTIF] Encontradas 3 empresas para analisar.
+
+[CRON NOTIF] Analisando empresa: Sistema Admin (admin)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubcron Industrial Demo (demo-tenant)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubtec (b9ede00e-d07e-427c-9cb6-4d947560dd2f)
+[CRON NOTIF] Regras de notificação configuradas: 3
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-07 (aviso em 4 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-07.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-06 (aviso em 3 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-06.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-04 (aviso em 1 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-04.
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Notificação de atividades atrasadas já enviada hoje para Lubtec. Pulando.
+[CRON NOTIF] Processamento de verificação concluído com sucesso.
+[CRON NOTIF] Iniciando rotina de verificação de notificações às: 03/07/2026, 12:00:06
+[CRON NOTIF] Data de referência de hoje: 2026-07-03
+prisma:info Starting a postgresql pool with 17 connections.
+[CRON NOTIF] Encontradas 3 empresas para analisar.
+
+[CRON NOTIF] Analisando empresa: Sistema Admin (admin)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubcron Industrial Demo (demo-tenant)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubtec (b9ede00e-d07e-427c-9cb6-4d947560dd2f)
+[CRON NOTIF] Regras de notificação configuradas: 3
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-07 (aviso em 4 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-07.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-06 (aviso em 3 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-06.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-04 (aviso em 1 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-04.
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Notificação de atividades atrasadas já enviada hoje para Lubtec. Pulando.
+[CRON NOTIF] Processamento de verificação concluído com sucesso.
+[CRON NOTIF] Iniciando rotina de verificação de notificações às: 03/07/2026, 18:00:06
+[CRON NOTIF] Data de referência de hoje: 2026-07-03
+prisma:info Starting a postgresql pool with 17 connections.
+[CRON NOTIF] Encontradas 3 empresas para analisar.
+
+[CRON NOTIF] Analisando empresa: Sistema Admin (admin)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubcron Industrial Demo (demo-tenant)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubtec (b9ede00e-d07e-427c-9cb6-4d947560dd2f)
+[CRON NOTIF] Regras de notificação configuradas: 3
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-07 (aviso em 4 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-07.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-06 (aviso em 3 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-06.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-04 (aviso em 1 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-04.
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Notificação de atividades atrasadas já enviada hoje para Lubtec. Pulando.
+[CRON NOTIF] Processamento de verificação concluído com sucesso.
+[CRON NOTIF] Iniciando rotina de verificação de notificações às: 04/07/2026, 00:00:05
+[CRON NOTIF] Data de referência de hoje: 2026-07-04
+prisma:info Starting a postgresql pool with 17 connections.
+[CRON NOTIF] Encontradas 4 empresas para analisar.
+
+[CRON NOTIF] Analisando empresa: Cibra (80eb24c2-1540-457b-9c6c-7d4ea021a401)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Sistema Admin (admin)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubcron Industrial Demo (demo-tenant)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubtec (b9ede00e-d07e-427c-9cb6-4d947560dd2f)
+[CRON NOTIF] Regras de notificação configuradas: 3
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-08 (aviso em 4 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-08.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-07 (aviso em 3 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-07.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-05 (aviso em 1 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-05.
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Enviando notificação de atrasos: "Alerta: Atividades Atrasadas" - "Sua empresa possui 7 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções."
+[CRON NOTIF] Processamento de verificação concluído com sucesso.
+prisma:info Starting a postgresql pool with 17 connections.
+[CRON NOTIF] Iniciando rotina de verificação de notificações às: 04/07/2026, 06:00:05
+[CRON NOTIF] Data de referência de hoje: 2026-07-04
+prisma:info Starting a postgresql pool with 17 connections.
+[CRON NOTIF] Encontradas 3 empresas para analisar.
+
+[CRON NOTIF] Analisando empresa: Sistema Admin (admin)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubcron Industrial Demo (demo-tenant)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubtec (b9ede00e-d07e-427c-9cb6-4d947560dd2f)
+[CRON NOTIF] Regras de notificação configuradas: 3
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-08 (aviso em 4 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-08.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-07 (aviso em 3 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-07.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-05 (aviso em 1 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-05.
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Notificação de atividades atrasadas já enviada hoje para Lubtec. Pulando.
+[CRON NOTIF] Processamento de verificação concluído com sucesso.
+[CRON NOTIF] Iniciando rotina de verificação de notificações às: 04/07/2026, 12:00:05
+[CRON NOTIF] Data de referência de hoje: 2026-07-04
+prisma:info Starting a postgresql pool with 17 connections.
+[CRON NOTIF] Encontradas 4 empresas para analisar.
+
+[CRON NOTIF] Analisando empresa: Sistema Admin (admin)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubcron Industrial Demo (demo-tenant)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubrin (c0901384-3fa4-4720-b8ef-1bc351e900cd)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubtec (b9ede00e-d07e-427c-9cb6-4d947560dd2f)
+[CRON NOTIF] Regras de notificação configuradas: 3
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-08 (aviso em 4 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-08.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-07 (aviso em 3 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-07.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-05 (aviso em 1 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-05.
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Notificação de atividades atrasadas já enviada hoje para Lubtec. Pulando.
+[CRON NOTIF] Processamento de verificação concluído com sucesso.
+[CRON NOTIF] Iniciando rotina de verificação de notificações às: 04/07/2026, 18:00:06
+[CRON NOTIF] Data de referência de hoje: 2026-07-04
+prisma:info Starting a postgresql pool with 17 connections.
+[CRON NOTIF] Encontradas 4 empresas para analisar.
+
+[CRON NOTIF] Analisando empresa: Sistema Admin (admin)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubcron Industrial Demo (demo-tenant)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubrin (c0901384-3fa4-4720-b8ef-1bc351e900cd)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Enviando notificação de atrasos: "Alerta: Atividades Atrasadas" - "Sua empresa possui 3 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções."
+
+[CRON NOTIF] Analisando empresa: Lubtec (b9ede00e-d07e-427c-9cb6-4d947560dd2f)
+[CRON NOTIF] Regras de notificação configuradas: 3
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-08 (aviso em 4 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-08.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-07 (aviso em 3 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-07.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-05 (aviso em 1 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-05.
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Notificação de atividades atrasadas já enviada hoje para Lubtec. Pulando.
+[CRON NOTIF] Processamento de verificação concluído com sucesso.
+[CRON NOTIF] Iniciando rotina de verificação de notificações às: 05/07/2026, 00:00:06
+[CRON NOTIF] Data de referência de hoje: 2026-07-05
+prisma:info Starting a postgresql pool with 17 connections.
+[CRON NOTIF] Encontradas 4 empresas para analisar.
+
+[CRON NOTIF] Analisando empresa: Sistema Admin (admin)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubcron Industrial Demo (demo-tenant)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubrin (c0901384-3fa4-4720-b8ef-1bc351e900cd)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Enviando notificação de atrasos: "Alerta: Atividades Atrasadas" - "Sua empresa possui 3 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções."
+
+[CRON NOTIF] Analisando empresa: Lubtec (b9ede00e-d07e-427c-9cb6-4d947560dd2f)
+[CRON NOTIF] Regras de notificação configuradas: 3
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-09 (aviso em 4 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-09.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-08 (aviso em 3 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-08.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-06 (aviso em 1 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-06.
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Enviando notificação de atrasos: "Alerta: Atividades Atrasadas" - "Sua empresa possui 9 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções."
+[CRON NOTIF] Processamento de verificação concluído com sucesso.
+prisma:info Starting a postgresql pool with 17 connections.
+prisma:error 
+Invalid `prisma.pushSubscription.delete()` invocation in
+/home/grupolsa/v1_lubcron_api/services/notificationService.js:189:49
+
+  186 } catch (err) {
+  187   if (err.statusCode === 410 || err.statusCode === 404) {
+  188     // Delete expired subscriptions
+→ 189     await prisma.pushSubscription.delete(
+An operation failed because it depends on one or more records that were required but not found. Record to delete does not exist.
+prisma:error 
+Invalid `prisma.pushSubscription.delete()` invocation in
+/home/grupolsa/v1_lubcron_api/services/notificationService.js:189:49
+
+  186 } catch (err) {
+  187   if (err.statusCode === 410 || err.statusCode === 404) {
+  188     // Delete expired subscriptions
+→ 189     await prisma.pushSubscription.delete(
+An operation failed because it depends on one or more records that were required but not found. Record to delete does not exist.
+[CRON NOTIF] Iniciando rotina de verificação de notificações às: 05/07/2026, 06:00:05
+[CRON NOTIF] Data de referência de hoje: 2026-07-05
+prisma:info Starting a postgresql pool with 17 connections.
+[CRON NOTIF] Encontradas 4 empresas para analisar.
+
+[CRON NOTIF] Analisando empresa: Sistema Admin (admin)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubcron Industrial Demo (demo-tenant)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubrin (c0901384-3fa4-4720-b8ef-1bc351e900cd)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Notificação de atividades atrasadas já enviada hoje para Lubrin. Pulando.
+
+[CRON NOTIF] Analisando empresa: Lubtec (b9ede00e-d07e-427c-9cb6-4d947560dd2f)
+[CRON NOTIF] Regras de notificação configuradas: 3
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-09 (aviso em 4 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-09.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-08 (aviso em 3 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-08.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-06 (aviso em 1 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-06.
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Notificação de atividades atrasadas já enviada hoje para Lubtec. Pulando.
+[CRON NOTIF] Processamento de verificação concluído com sucesso.
+[CRON NOTIF] Iniciando rotina de verificação de notificações às: 05/07/2026, 12:00:06
+[CRON NOTIF] Data de referência de hoje: 2026-07-05
+prisma:info Starting a postgresql pool with 17 connections.
+[CRON NOTIF] Encontradas 4 empresas para analisar.
+
+[CRON NOTIF] Analisando empresa: Cibra Fértil (6bba539a-9741-4557-b6a2-eaffe3ca335e)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Sistema Admin (admin)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubcron Industrial Demo (demo-tenant)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubtec (b9ede00e-d07e-427c-9cb6-4d947560dd2f)
+[CRON NOTIF] Regras de notificação configuradas: 3
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-09 (aviso em 4 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-09.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-08 (aviso em 3 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-08.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-06 (aviso em 1 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-06.
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Notificação de atividades atrasadas já enviada hoje para Lubtec. Pulando.
+[CRON NOTIF] Processamento de verificação concluído com sucesso.
+[CRON NOTIF] Iniciando rotina de verificação de notificações às: 05/07/2026, 18:00:05
+[CRON NOTIF] Data de referência de hoje: 2026-07-05
+prisma:info Starting a postgresql pool with 17 connections.
+[CRON NOTIF] Encontradas 4 empresas para analisar.
+
+[CRON NOTIF] Analisando empresa: Cibra Fértil (6bba539a-9741-4557-b6a2-eaffe3ca335e)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Sistema Admin (admin)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubcron Industrial Demo (demo-tenant)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubtec (b9ede00e-d07e-427c-9cb6-4d947560dd2f)
+[CRON NOTIF] Regras de notificação configuradas: 3
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-09 (aviso em 4 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-09.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-08 (aviso em 3 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-08.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-06 (aviso em 1 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-06.
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Notificação de atividades atrasadas já enviada hoje para Lubtec. Pulando.
+[CRON NOTIF] Processamento de verificação concluído com sucesso.
+[CRON NOTIF] Iniciando rotina de verificação de notificações às: 06/07/2026, 00:00:07
+[CRON NOTIF] Data de referência de hoje: 2026-07-06
+prisma:info Starting a postgresql pool with 17 connections.
+[CRON NOTIF] Encontradas 4 empresas para analisar.
+
+[CRON NOTIF] Analisando empresa: Cibra Fértil (6bba539a-9741-4557-b6a2-eaffe3ca335e)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Sistema Admin (admin)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubcron Industrial Demo (demo-tenant)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubtec (b9ede00e-d07e-427c-9cb6-4d947560dd2f)
+[CRON NOTIF] Regras de notificação configuradas: 3
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-10 (aviso em 4 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-10.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-09 (aviso em 3 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-09.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-07 (aviso em 1 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-07.
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Enviando notificação de atrasos: "Alerta: Atividades Atrasadas" - "Sua empresa possui 12 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções."
+[CRON NOTIF] Processamento de verificação concluído com sucesso.
+prisma:info Starting a postgresql pool with 17 connections.
+[CRON NOTIF] Iniciando rotina de verificação de notificações às: 06/07/2026, 06:00:05
+[CRON NOTIF] Data de referência de hoje: 2026-07-06
+prisma:info Starting a postgresql pool with 17 connections.
+[CRON NOTIF] Encontradas 4 empresas para analisar.
+
+[CRON NOTIF] Analisando empresa: Cibra Fértil (6bba539a-9741-4557-b6a2-eaffe3ca335e)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Sistema Admin (admin)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubcron Industrial Demo (demo-tenant)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubtec (b9ede00e-d07e-427c-9cb6-4d947560dd2f)
+[CRON NOTIF] Regras de notificação configuradas: 3
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-10 (aviso em 4 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-10.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-09 (aviso em 3 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-09.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-07 (aviso em 1 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-07.
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Notificação de atividades atrasadas já enviada hoje para Lubtec. Pulando.
+[CRON NOTIF] Processamento de verificação concluído com sucesso.
+[CRON NOTIF] Iniciando rotina de verificação de notificações às: 06/07/2026, 12:00:06
+[CRON NOTIF] Data de referência de hoje: 2026-07-06
+prisma:info Starting a postgresql pool with 17 connections.
+[CRON NOTIF] Encontradas 4 empresas para analisar.
+
+[CRON NOTIF] Analisando empresa: Cibra Fértil (6bba539a-9741-4557-b6a2-eaffe3ca335e)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Sistema Admin (admin)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubcron Industrial Demo (demo-tenant)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubtec (b9ede00e-d07e-427c-9cb6-4d947560dd2f)
+[CRON NOTIF] Regras de notificação configuradas: 3
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-10 (aviso em 4 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-10.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-09 (aviso em 3 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-09.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-07 (aviso em 1 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-07.
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Notificação de atividades atrasadas já enviada hoje para Lubtec. Pulando.
+[CRON NOTIF] Processamento de verificação concluído com sucesso.
+[CRON NOTIF] Iniciando rotina de verificação de notificações às: 06/07/2026, 18:00:06
+[CRON NOTIF] Data de referência de hoje: 2026-07-06
+prisma:info Starting a postgresql pool with 17 connections.
+[CRON NOTIF] Encontradas 4 empresas para analisar.
+
+[CRON NOTIF] Analisando empresa: Cibra Fértil (6bba539a-9741-4557-b6a2-eaffe3ca335e)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Sistema Admin (admin)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubcron Industrial Demo (demo-tenant)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubtec (b9ede00e-d07e-427c-9cb6-4d947560dd2f)
+[CRON NOTIF] Regras de notificação configuradas: 3
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-10 (aviso em 4 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-10.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-09 (aviso em 3 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-09.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-07 (aviso em 1 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-07.
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Notificação de atividades atrasadas já enviada hoje para Lubtec. Pulando.
+[CRON NOTIF] Processamento de verificação concluído com sucesso.
+[CRON NOTIF] Iniciando rotina de verificação de notificações às: 07/07/2026, 00:00:06
+[CRON NOTIF] Data de referência de hoje: 2026-07-07
+prisma:info Starting a postgresql pool with 17 connections.
+[CRON NOTIF] Encontradas 4 empresas para analisar.
+
+[CRON NOTIF] Analisando empresa: Cibra Fértil (6bba539a-9741-4557-b6a2-eaffe3ca335e)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Sistema Admin (admin)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubcron Industrial Demo (demo-tenant)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubtec (b9ede00e-d07e-427c-9cb6-4d947560dd2f)
+[CRON NOTIF] Regras de notificação configuradas: 3
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-11 (aviso em 4 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-11.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-10 (aviso em 3 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-10.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-08 (aviso em 1 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-08.
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Enviando notificação de atrasos: "Alerta: Atividades Atrasadas" - "Sua empresa possui 14 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções."
+[CRON NOTIF] Processamento de verificação concluído com sucesso.
+prisma:info Starting a postgresql pool with 17 connections.
+[CRON NOTIF] Iniciando rotina de verificação de notificações às: 07/07/2026, 06:00:05
+[CRON NOTIF] Data de referência de hoje: 2026-07-07
+prisma:info Starting a postgresql pool with 17 connections.
+[CRON NOTIF] Encontradas 4 empresas para analisar.
+
+[CRON NOTIF] Analisando empresa: Cibra Fértil (6bba539a-9741-4557-b6a2-eaffe3ca335e)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Sistema Admin (admin)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubcron Industrial Demo (demo-tenant)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubtec (b9ede00e-d07e-427c-9cb6-4d947560dd2f)
+[CRON NOTIF] Regras de notificação configuradas: 3
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-11 (aviso em 4 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-11.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-10 (aviso em 3 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-10.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-08 (aviso em 1 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-08.
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Notificação de atividades atrasadas já enviada hoje para Lubtec. Pulando.
+[CRON NOTIF] Processamento de verificação concluído com sucesso.
+[CRON NOTIF] Iniciando rotina de verificação de notificações às: 07/07/2026, 12:00:05
+[CRON NOTIF] Data de referência de hoje: 2026-07-07
+prisma:info Starting a postgresql pool with 17 connections.
+[CRON NOTIF] Encontradas 4 empresas para analisar.
+
+[CRON NOTIF] Analisando empresa: Cibra Fértil (6bba539a-9741-4557-b6a2-eaffe3ca335e)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Sistema Admin (admin)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubcron Industrial Demo (demo-tenant)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubtec (b9ede00e-d07e-427c-9cb6-4d947560dd2f)
+[CRON NOTIF] Regras de notificação configuradas: 3
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-11 (aviso em 4 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-11.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-10 (aviso em 3 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-10.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-08 (aviso em 1 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-08.
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Notificação de atividades atrasadas já enviada hoje para Lubtec. Pulando.
+[CRON NOTIF] Processamento de verificação concluído com sucesso.
+[CRON NOTIF] Iniciando rotina de verificação de notificações às: 07/07/2026, 18:00:05
+[CRON NOTIF] Data de referência de hoje: 2026-07-07
+prisma:info Starting a postgresql pool with 17 connections.
+[CRON NOTIF] Encontradas 4 empresas para analisar.
+
+[CRON NOTIF] Analisando empresa: Cibra Fértil (6bba539a-9741-4557-b6a2-eaffe3ca335e)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Sistema Admin (admin)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubcron Industrial Demo (demo-tenant)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubtec (b9ede00e-d07e-427c-9cb6-4d947560dd2f)
+[CRON NOTIF] Regras de notificação configuradas: 3
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-11 (aviso em 4 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-11.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-10 (aviso em 3 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-10.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-08 (aviso em 1 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-08.
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Notificação de atividades atrasadas já enviada hoje para Lubtec. Pulando.
+[CRON NOTIF] Processamento de verificação concluído com sucesso.
+[CRON NOTIF] Iniciando rotina de verificação de notificações às: 08/07/2026, 00:00:05
+[CRON NOTIF] Data de referência de hoje: 2026-07-08
+prisma:info Starting a postgresql pool with 17 connections.
+[CRON NOTIF] Encontradas 4 empresas para analisar.
+
+[CRON NOTIF] Analisando empresa: Cibra Fértil (6bba539a-9741-4557-b6a2-eaffe3ca335e)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Sistema Admin (admin)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubcron Industrial Demo (demo-tenant)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubtec (b9ede00e-d07e-427c-9cb6-4d947560dd2f)
+[CRON NOTIF] Regras de notificação configuradas: 3
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-12 (aviso em 4 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-12.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-11 (aviso em 3 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-11.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-09 (aviso em 1 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-09.
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Enviando notificação de atrasos: "Alerta: Atividades Atrasadas" - "Sua empresa possui 16 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções."
+[CRON NOTIF] Processamento de verificação concluído com sucesso.
+prisma:info Starting a postgresql pool with 17 connections.
+[CRON NOTIF] Iniciando rotina de verificação de notificações às: 08/07/2026, 06:00:05
+[CRON NOTIF] Data de referência de hoje: 2026-07-08
+prisma:info Starting a postgresql pool with 17 connections.
+[CRON NOTIF] Encontradas 4 empresas para analisar.
+
+[CRON NOTIF] Analisando empresa: Cibra Fértil (6bba539a-9741-4557-b6a2-eaffe3ca335e)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Sistema Admin (admin)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubcron Industrial Demo (demo-tenant)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubtec (b9ede00e-d07e-427c-9cb6-4d947560dd2f)
+[CRON NOTIF] Regras de notificação configuradas: 3
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-12 (aviso em 4 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-12.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-11 (aviso em 3 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-11.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-09 (aviso em 1 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-09.
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Notificação de atividades atrasadas já enviada hoje para Lubtec. Pulando.
+[CRON NOTIF] Processamento de verificação concluído com sucesso.
+[CRON NOTIF] Iniciando rotina de verificação de notificações às: 08/07/2026, 12:00:05
+[CRON NOTIF] Data de referência de hoje: 2026-07-08
+prisma:info Starting a postgresql pool with 17 connections.
+[CRON NOTIF] Encontradas 4 empresas para analisar.
+
+[CRON NOTIF] Analisando empresa: Cibra Fértil (6bba539a-9741-4557-b6a2-eaffe3ca335e)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Sistema Admin (admin)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubcron Industrial Demo (demo-tenant)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubtec (b9ede00e-d07e-427c-9cb6-4d947560dd2f)
+[CRON NOTIF] Regras de notificação configuradas: 3
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-12 (aviso em 4 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-12.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-11 (aviso em 3 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-11.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-09 (aviso em 1 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-09.
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Notificação de atividades atrasadas já enviada hoje para Lubtec. Pulando.
+[CRON NOTIF] Processamento de verificação concluído com sucesso.
+[CRON NOTIF] Iniciando rotina de verificação de notificações às: 08/07/2026, 18:00:04
+[CRON NOTIF] Data de referência de hoje: 2026-07-08
+prisma:info Starting a postgresql pool with 17 connections.
+[CRON NOTIF] Encontradas 4 empresas para analisar.
+
+[CRON NOTIF] Analisando empresa: Cibra Fértil (6bba539a-9741-4557-b6a2-eaffe3ca335e)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Sistema Admin (admin)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubcron Industrial Demo (demo-tenant)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubtec (b9ede00e-d07e-427c-9cb6-4d947560dd2f)
+[CRON NOTIF] Regras de notificação configuradas: 3
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-12 (aviso em 4 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-12.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-11 (aviso em 3 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-11.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-09 (aviso em 1 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-09.
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Notificação de atividades atrasadas já enviada hoje para Lubtec. Pulando.
+[CRON NOTIF] Processamento de verificação concluído com sucesso.
+[CRON NOTIF] Iniciando rotina de verificação de notificações às: 09/07/2026, 06:00:05
+[CRON NOTIF] Data de referência de hoje: 2026-07-09
+prisma:info Starting a postgresql pool with 17 connections.
+[CRON NOTIF] Encontradas 4 empresas para analisar.
+
+[CRON NOTIF] Analisando empresa: Lubcron Industrial Demo (demo-tenant)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Cibra Fértil (6bba539a-9741-4557-b6a2-eaffe3ca335e)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubtec (b9ede00e-d07e-427c-9cb6-4d947560dd2f)
+[CRON NOTIF] Regras de notificação configuradas: 3
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-13 (aviso em 4 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-13.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-12 (aviso em 3 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-12.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-10 (aviso em 1 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-10.
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Enviando notificação de atrasos: "Alerta: Atividades Atrasadas" - "Sua empresa possui 16 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções."
+
+[CRON NOTIF] Analisando empresa: Sistema Admin (admin)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+[CRON NOTIF] Processamento de verificação concluído com sucesso.
+[CRON NOTIF] Iniciando rotina de verificação de notificações às: 10/07/2026, 06:00:06
+[CRON NOTIF] Data de referência de hoje: 2026-07-10
+prisma:info Starting a postgresql pool with 17 connections.
+[CRON NOTIF] Encontradas 4 empresas para analisar.
+
+[CRON NOTIF] Analisando empresa: Lubcron Industrial Demo (demo-tenant)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Cibra Fértil (6bba539a-9741-4557-b6a2-eaffe3ca335e)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubtec (b9ede00e-d07e-427c-9cb6-4d947560dd2f)
+[CRON NOTIF] Regras de notificação configuradas: 3
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-14 (aviso em 4 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-14.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-13 (aviso em 3 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-13.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-11 (aviso em 1 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-11.
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Sistema Admin (admin)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+[CRON NOTIF] Processamento de verificação concluído com sucesso.
+[CRON NOTIF] Iniciando rotina de verificação de notificações às: 11/07/2026, 06:00:05
+[CRON NOTIF] Data de referência de hoje: 2026-07-11
+prisma:info Starting a postgresql pool with 17 connections.
+[CRON NOTIF] Encontradas 4 empresas para analisar.
+
+[CRON NOTIF] Analisando empresa: Lubcron Industrial Demo (demo-tenant)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubtec (b9ede00e-d07e-427c-9cb6-4d947560dd2f)
+[CRON NOTIF] Regras de notificação configuradas: 3
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-15 (aviso em 4 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-15.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-14 (aviso em 3 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-14.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-12 (aviso em 1 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-12.
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Enviando notificação de atrasos: "Alerta: Atividades Atrasadas" - "Sua empresa possui 2 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções."
+
+[CRON NOTIF] Analisando empresa: CILIBRINA (11699900-6887-4a55-8c7c-d88b1ebb0140)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Sistema Admin (admin)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+[CRON NOTIF] Processamento de verificação concluído com sucesso.
+[CRON NOTIF] Iniciando rotina de verificação de notificações às: 12/07/2026, 06:00:04
+[CRON NOTIF] Data de referência de hoje: 2026-07-12
+prisma:info Starting a postgresql pool with 17 connections.
+[CRON NOTIF] Encontradas 4 empresas para analisar.
+
+[CRON NOTIF] Analisando empresa: Lubcron Industrial Demo (demo-tenant)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubtec (b9ede00e-d07e-427c-9cb6-4d947560dd2f)
+[CRON NOTIF] Regras de notificação configuradas: 3
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-16 (aviso em 4 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-16.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-15 (aviso em 3 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-15.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-13 (aviso em 1 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-13.
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Enviando notificação de atrasos: "Alerta: Atividades Atrasadas" - "Sua empresa possui 9 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções."
+[Push Deduplication] Ignorando envio de push duplicado recente para a chave: b9ede00e-d07e-427c-9cb6-4d947560dd2f:Alerta: Atividades Atrasadas:Sua empresa possui 9 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções.
+[Push Deduplication] Ignorando envio de push duplicado recente para a chave: b9ede00e-d07e-427c-9cb6-4d947560dd2f:Alerta: Atividades Atrasadas:Sua empresa possui 9 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções.
+
+[CRON NOTIF] Analisando empresa: CILIBRINA (11699900-6887-4a55-8c7c-d88b1ebb0140)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Sistema Admin (admin)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+[CRON NOTIF] Processamento de verificação concluído com sucesso.
+[CRON NOTIF] Iniciando rotina de verificação de notificações às: 13/07/2026, 06:00:05
+[CRON NOTIF] Data de referência de hoje: 2026-07-13
+prisma:info Starting a postgresql pool with 17 connections.
+[CRON NOTIF] Encontradas 4 empresas para analisar.
+
+[CRON NOTIF] Analisando empresa: Lubcron Industrial Demo (demo-tenant)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubtec (b9ede00e-d07e-427c-9cb6-4d947560dd2f)
+[CRON NOTIF] Regras de notificação configuradas: 3
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-17 (aviso em 4 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-17.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-16 (aviso em 3 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-16.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-14 (aviso em 1 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-14.
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Enviando notificação de atrasos: "Alerta: Atividades Atrasadas" - "Sua empresa possui 1 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções."
+[Push Deduplication] Ignorando envio de push duplicado recente para a chave: b9ede00e-d07e-427c-9cb6-4d947560dd2f:Alerta: Atividades Atrasadas:Sua empresa possui 1 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções.
+[Push Deduplication] Ignorando envio de push duplicado recente para a chave: b9ede00e-d07e-427c-9cb6-4d947560dd2f:Alerta: Atividades Atrasadas:Sua empresa possui 1 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções.
+
+[CRON NOTIF] Analisando empresa: CIBRA FERTILIZANTES (895cffa3-2d7f-46b4-9476-de170c6ba154)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Sistema Admin (admin)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+[CRON NOTIF] Processamento de verificação concluído com sucesso.
+[CRON NOTIF] Iniciando rotina de verificação de notificações às: 14/07/2026, 06:00:05
+[CRON NOTIF] Data de referência de hoje: 2026-07-14
+prisma:info Starting a postgresql pool with 17 connections.
+[CRON NOTIF] Encontradas 4 empresas para analisar.
+
+[CRON NOTIF] Analisando empresa: Lubcron Industrial Demo (demo-tenant)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubtec (b9ede00e-d07e-427c-9cb6-4d947560dd2f)
+[CRON NOTIF] Regras de notificação configuradas: 3
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-18 (aviso em 4 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-18.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-17 (aviso em 3 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-17.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-15 (aviso em 1 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-15.
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Enviando notificação de atrasos: "Alerta: Atividades Atrasadas" - "Sua empresa possui 1 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções."
+[Push Deduplication] Ignorando envio de push duplicado recente para a chave: b9ede00e-d07e-427c-9cb6-4d947560dd2f:Alerta: Atividades Atrasadas:Sua empresa possui 1 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções.
+[Push Deduplication] Ignorando envio de push duplicado recente para a chave: b9ede00e-d07e-427c-9cb6-4d947560dd2f:Alerta: Atividades Atrasadas:Sua empresa possui 1 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções.
+
+[CRON NOTIF] Analisando empresa: CIBRA FERTILIZANTES (895cffa3-2d7f-46b4-9476-de170c6ba154)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Sistema Admin (admin)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+[CRON NOTIF] Processamento de verificação concluído com sucesso.
+[CRON NOTIF] Iniciando rotina de verificação de notificações às: 15/07/2026, 06:00:04
+[CRON NOTIF] Data de referência de hoje: 2026-07-15
+prisma:info Starting a postgresql pool with 17 connections.
+[CRON NOTIF] Encontradas 4 empresas para analisar.
+
+[CRON NOTIF] Analisando empresa: Lubcron Industrial Demo (demo-tenant)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubtec (b9ede00e-d07e-427c-9cb6-4d947560dd2f)
+[CRON NOTIF] Regras de notificação configuradas: 3
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-19 (aviso em 4 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-19.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-18 (aviso em 3 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-18.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-16 (aviso em 1 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-16.
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Enviando notificação de atrasos: "Alerta: Atividades Atrasadas" - "Sua empresa possui 1 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções."
+[Push Deduplication] Ignorando envio de push duplicado recente para a chave: b9ede00e-d07e-427c-9cb6-4d947560dd2f:Alerta: Atividades Atrasadas:Sua empresa possui 1 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções.
+[Push Deduplication] Ignorando envio de push duplicado recente para a chave: b9ede00e-d07e-427c-9cb6-4d947560dd2f:Alerta: Atividades Atrasadas:Sua empresa possui 1 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções.
+
+[CRON NOTIF] Analisando empresa: CIBRA FERTILIZANTES (895cffa3-2d7f-46b4-9476-de170c6ba154)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Sistema Admin (admin)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+[CRON NOTIF] Processamento de verificação concluído com sucesso.
+[CRON NOTIF] Iniciando rotina de verificação de notificações às: 16/07/2026, 06:00:04
+[CRON NOTIF] Data de referência de hoje: 2026-07-16
+prisma:info Starting a postgresql pool with 17 connections.
+[CRON NOTIF] Encontradas 4 empresas para analisar.
+
+[CRON NOTIF] Analisando empresa: Lubcron Industrial Demo (demo-tenant)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubtec (b9ede00e-d07e-427c-9cb6-4d947560dd2f)
+[CRON NOTIF] Regras de notificação configuradas: 3
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-20 (aviso em 4 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-20.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-19 (aviso em 3 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-19.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-17 (aviso em 1 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-17.
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Enviando notificação de atrasos: "Alerta: Atividades Atrasadas" - "Sua empresa possui 2 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções."
+[Push Deduplication] Ignorando envio de push duplicado recente para a chave: b9ede00e-d07e-427c-9cb6-4d947560dd2f:Alerta: Atividades Atrasadas:Sua empresa possui 2 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções.
+[Push Deduplication] Ignorando envio de push duplicado recente para a chave: b9ede00e-d07e-427c-9cb6-4d947560dd2f:Alerta: Atividades Atrasadas:Sua empresa possui 2 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções.
+
+[CRON NOTIF] Analisando empresa: CIBRA FERTILIZANTES (895cffa3-2d7f-46b4-9476-de170c6ba154)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Sistema Admin (admin)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+[CRON NOTIF] Processamento de verificação concluído com sucesso.
+[CRON NOTIF] Iniciando rotina de verificação de notificações às: 17/07/2026, 06:00:05
+[CRON NOTIF] Data de referência de hoje: 2026-07-17
+prisma:info Starting a postgresql pool with 17 connections.
+[CRON NOTIF] Encontradas 4 empresas para analisar.
+
+[CRON NOTIF] Analisando empresa: Lubcron Industrial Demo (demo-tenant)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubtec (b9ede00e-d07e-427c-9cb6-4d947560dd2f)
+[CRON NOTIF] Regras de notificação configuradas: 3
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-21 (aviso em 4 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-21.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-20 (aviso em 3 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-20.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-18 (aviso em 1 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-18.
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Enviando notificação de atrasos: "Alerta: Atividades Atrasadas" - "Sua empresa possui 2 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções."
+[Push Deduplication] Ignorando envio de push duplicado recente para a chave: b9ede00e-d07e-427c-9cb6-4d947560dd2f:Alerta: Atividades Atrasadas:Sua empresa possui 2 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções.
+[Push Deduplication] Ignorando envio de push duplicado recente para a chave: b9ede00e-d07e-427c-9cb6-4d947560dd2f:Alerta: Atividades Atrasadas:Sua empresa possui 2 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções.
+
+[CRON NOTIF] Analisando empresa: CIBRA FERTILIZANTES (895cffa3-2d7f-46b4-9476-de170c6ba154)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Sistema Admin (admin)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+[CRON NOTIF] Processamento de verificação concluído com sucesso.
+[CRON NOTIF] Iniciando rotina de verificação de notificações às: 18/07/2026, 06:00:05
+[CRON NOTIF] Data de referência de hoje: 2026-07-18
+prisma:info Starting a postgresql pool with 17 connections.
+[CRON NOTIF] Encontradas 4 empresas para analisar.
+
+[CRON NOTIF] Analisando empresa: Lubcron Industrial Demo (demo-tenant)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubtec (b9ede00e-d07e-427c-9cb6-4d947560dd2f)
+[CRON NOTIF] Regras de notificação configuradas: 3
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-22 (aviso em 4 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-22.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-21 (aviso em 3 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-21.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-19 (aviso em 1 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-19.
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Enviando notificação de atrasos: "Alerta: Atividades Atrasadas" - "Sua empresa possui 2 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções."
+[Push Deduplication] Ignorando envio de push duplicado recente para a chave: b9ede00e-d07e-427c-9cb6-4d947560dd2f:Alerta: Atividades Atrasadas:Sua empresa possui 2 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções.
+[Push Deduplication] Ignorando envio de push duplicado recente para a chave: b9ede00e-d07e-427c-9cb6-4d947560dd2f:Alerta: Atividades Atrasadas:Sua empresa possui 2 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções.
+
+[CRON NOTIF] Analisando empresa: CIBRA FERTILIZANTES (895cffa3-2d7f-46b4-9476-de170c6ba154)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Sistema Admin (admin)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+[CRON NOTIF] Processamento de verificação concluído com sucesso.
+[CRON NOTIF] Iniciando rotina de verificação de notificações às: 19/07/2026, 06:00:05
+[CRON NOTIF] Data de referência de hoje: 2026-07-19
+prisma:info Starting a postgresql pool with 17 connections.
+[CRON NOTIF] Encontradas 4 empresas para analisar.
+
+[CRON NOTIF] Analisando empresa: Lubcron Industrial Demo (demo-tenant)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubtec (b9ede00e-d07e-427c-9cb6-4d947560dd2f)
+[CRON NOTIF] Regras de notificação configuradas: 3
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-23 (aviso em 4 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-23.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-22 (aviso em 3 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-22.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-20 (aviso em 1 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-20.
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Enviando notificação de atrasos: "Alerta: Atividades Atrasadas" - "Sua empresa possui 3 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções."
+[Push Deduplication] Ignorando envio de push duplicado recente para a chave: b9ede00e-d07e-427c-9cb6-4d947560dd2f:Alerta: Atividades Atrasadas:Sua empresa possui 3 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções.
+[Push Deduplication] Ignorando envio de push duplicado recente para a chave: b9ede00e-d07e-427c-9cb6-4d947560dd2f:Alerta: Atividades Atrasadas:Sua empresa possui 3 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções.
+
+[CRON NOTIF] Analisando empresa: CIBRA FERTILIZANTES (895cffa3-2d7f-46b4-9476-de170c6ba154)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Sistema Admin (admin)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+[CRON NOTIF] Processamento de verificação concluído com sucesso.
+[CRON NOTIF] Iniciando rotina de verificação de notificações às: 20/07/2026, 06:00:06
+[CRON NOTIF] Data de referência de hoje: 2026-07-20
+prisma:info Starting a postgresql pool with 17 connections.
+[CRON NOTIF] Encontradas 4 empresas para analisar.
+
+[CRON NOTIF] Analisando empresa: Lubcron Industrial Demo (demo-tenant)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubtec (b9ede00e-d07e-427c-9cb6-4d947560dd2f)
+[CRON NOTIF] Regras de notificação configuradas: 3
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-24 (aviso em 4 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-24.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-23 (aviso em 3 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-23.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-21 (aviso em 1 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-21.
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Enviando notificação de atrasos: "Alerta: Atividades Atrasadas" - "Sua empresa possui 4 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções."
+[Push Deduplication] Ignorando envio de push duplicado recente para a chave: b9ede00e-d07e-427c-9cb6-4d947560dd2f:Alerta: Atividades Atrasadas:Sua empresa possui 4 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções.
+[Push Deduplication] Ignorando envio de push duplicado recente para a chave: b9ede00e-d07e-427c-9cb6-4d947560dd2f:Alerta: Atividades Atrasadas:Sua empresa possui 4 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções.
+
+[CRON NOTIF] Analisando empresa: CIBRA FERTILIZANTES (895cffa3-2d7f-46b4-9476-de170c6ba154)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Sistema Admin (admin)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+[CRON NOTIF] Processamento de verificação concluído com sucesso.
+[CRON NOTIF] Iniciando rotina de verificação de notificações às: 21/07/2026, 06:00:05
+[CRON NOTIF] Data de referência de hoje: 2026-07-21
+prisma:info Starting a postgresql pool with 17 connections.
+[CRON NOTIF] Encontradas 4 empresas para analisar.
+
+[CRON NOTIF] Analisando empresa: Lubcron Industrial Demo (demo-tenant)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubtec (b9ede00e-d07e-427c-9cb6-4d947560dd2f)
+[CRON NOTIF] Regras de notificação configuradas: 3
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-25 (aviso em 4 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-25.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-24 (aviso em 3 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-24.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-22 (aviso em 1 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-22.
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Enviando notificação de atrasos: "Alerta: Atividades Atrasadas" - "Sua empresa possui 4 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções."
+[Push Deduplication] Ignorando envio de push duplicado recente para a chave: b9ede00e-d07e-427c-9cb6-4d947560dd2f:Alerta: Atividades Atrasadas:Sua empresa possui 4 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções.
+[Push Deduplication] Ignorando envio de push duplicado recente para a chave: b9ede00e-d07e-427c-9cb6-4d947560dd2f:Alerta: Atividades Atrasadas:Sua empresa possui 4 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções.
+
+[CRON NOTIF] Analisando empresa: CIBRA FERTILIZANTES (895cffa3-2d7f-46b4-9476-de170c6ba154)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Sistema Admin (admin)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+[CRON NOTIF] Processamento de verificação concluído com sucesso.
+[CRON NOTIF] Iniciando rotina de verificação de notificações às: 22/07/2026, 06:00:05
+[CRON NOTIF] Data de referência de hoje: 2026-07-22
+prisma:info Starting a postgresql pool with 17 connections.
+[CRON NOTIF] Encontradas 4 empresas para analisar.
+
+[CRON NOTIF] Analisando empresa: Lubcron Industrial Demo (demo-tenant)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubtec (b9ede00e-d07e-427c-9cb6-4d947560dd2f)
+[CRON NOTIF] Regras de notificação configuradas: 3
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-26 (aviso em 4 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-26.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-25 (aviso em 3 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-25.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-23 (aviso em 1 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-23.
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Enviando notificação de atrasos: "Alerta: Atividades Atrasadas" - "Sua empresa possui 5 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções."
+[Push Deduplication] Ignorando envio de push duplicado recente para a chave: b9ede00e-d07e-427c-9cb6-4d947560dd2f:Alerta: Atividades Atrasadas:Sua empresa possui 5 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções.
+[Push Deduplication] Ignorando envio de push duplicado recente para a chave: b9ede00e-d07e-427c-9cb6-4d947560dd2f:Alerta: Atividades Atrasadas:Sua empresa possui 5 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções.
+
+[CRON NOTIF] Analisando empresa: CIBRA FERTILIZANTES (895cffa3-2d7f-46b4-9476-de170c6ba154)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Sistema Admin (admin)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+[CRON NOTIF] Processamento de verificação concluído com sucesso.
+[CRON NOTIF] Iniciando rotina de verificação de notificações às: 23/07/2026, 06:00:05
+[CRON NOTIF] Data de referência de hoje: 2026-07-23
+prisma:info Starting a postgresql pool with 17 connections.
+[CRON NOTIF] Encontradas 4 empresas para analisar.
+
+[CRON NOTIF] Analisando empresa: Lubcron Industrial Demo (demo-tenant)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Sistema Admin (admin)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubtec (b9ede00e-d07e-427c-9cb6-4d947560dd2f)
+[CRON NOTIF] Regras de notificação configuradas: 3
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-27 (aviso em 4 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-27.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-26 (aviso em 3 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-26.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-24 (aviso em 1 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-24.
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Enviando notificação de atrasos: "Alerta: Atividades Atrasadas" - "Sua empresa possui 5 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções."
+[Push Deduplication] Ignorando envio de push duplicado recente para a chave: b9ede00e-d07e-427c-9cb6-4d947560dd2f:Alerta: Atividades Atrasadas:Sua empresa possui 5 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções.
+[Push Deduplication] Ignorando envio de push duplicado recente para a chave: b9ede00e-d07e-427c-9cb6-4d947560dd2f:Alerta: Atividades Atrasadas:Sua empresa possui 5 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções.
+
+[CRON NOTIF] Analisando empresa: CIBRA FERTILIZANTES (895cffa3-2d7f-46b4-9476-de170c6ba154)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Enviando notificação de atrasos: "Alerta: Atividades Atrasadas" - "Sua empresa possui 88 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções."
+[Push Deduplication] Ignorando envio de push duplicado recente para a chave: 895cffa3-2d7f-46b4-9476-de170c6ba154:Alerta: Atividades Atrasadas:Sua empresa possui 88 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções.
+[CRON NOTIF] Processamento de verificação concluído com sucesso.
+[CRON NOTIF] Iniciando rotina de verificação de notificações às: 24/07/2026, 06:00:05
+[CRON NOTIF] Data de referência de hoje: 2026-07-24
+prisma:info Starting a postgresql pool with 17 connections.
+[CRON NOTIF] Encontradas 4 empresas para analisar.
+
+[CRON NOTIF] Analisando empresa: Lubcron Industrial Demo (demo-tenant)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Sistema Admin (admin)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Nenhuma atividade em atraso localizada.
+
+[CRON NOTIF] Analisando empresa: Lubtec (b9ede00e-d07e-427c-9cb6-4d947560dd2f)
+[CRON NOTIF] Regras de notificação configuradas: 3
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-28 (aviso em 4 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-28.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-27 (aviso em 3 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-27.
+[CRON NOTIF] Verificando atividades com frequência 5 dias para a data 2026-07-25 (aviso em 1 dias)...
+[CRON NOTIF] Nenhuma atividade de frequência 5d encontrada para 2026-07-25.
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Enviando notificação de atrasos: "Alerta: Atividades Atrasadas" - "Sua empresa possui 5 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções."
+[Push Deduplication] Ignorando envio de push duplicado recente para a chave: b9ede00e-d07e-427c-9cb6-4d947560dd2f:Alerta: Atividades Atrasadas:Sua empresa possui 5 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções.
+[Push Deduplication] Ignorando envio de push duplicado recente para a chave: b9ede00e-d07e-427c-9cb6-4d947560dd2f:Alerta: Atividades Atrasadas:Sua empresa possui 5 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções.
+
+[CRON NOTIF] Analisando empresa: CIBRA FERTILIZANTES (895cffa3-2d7f-46b4-9476-de170c6ba154)
+[CRON NOTIF] Regras de notificação configuradas: 0
+[CRON NOTIF] Verificando atividades atrasadas...
+[CRON NOTIF] Enviando notificação de atrasos: "Alerta: Atividades Atrasadas" - "Sua empresa possui 158 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções."
+[Push Deduplication] Ignorando envio de push duplicado recente para a chave: 895cffa3-2d7f-46b4-9476-de170c6ba154:Alerta: Atividades Atrasadas:Sua empresa possui 158 atividades de lubrificação em atraso no cronograma. Por favor, verifique e registre as execuções.
+[CRON NOTIF] Processamento de verificação concluído com sucesso.

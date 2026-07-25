@@ -1,0 +1,117 @@
+const express = require('express');
+const cors = require('cors');
+const path = require('path');
+require('dotenv').config();
+
+const { dbConfig } = require('./config/db');
+const exampleHandler = require('./middlewares/exampleHandler');
+const errorHandler = require('./middlewares/errorHandler');
+
+// Importing modular route files
+const setupRoutes = require('./routes/setupRoutes');
+const authRoutes = require('./routes/authRoutes');
+const assetRoutes = require('./routes/assetRoutes');
+const executionRoutes = require('./routes/executionRoutes');
+const supportRoutes = require('./routes/supportRoutes');
+const companyRoutes = require('./routes/companyRoutes');
+const realtimeRoutes = require('./routes/realtimeRoutes');
+
+const app = express();
+const PORT = process.env.PORT || 3001;
+
+// 1. Core Global Middlewares
+app.use(cors());
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+
+// 1.2 Maintenance Mode Enforcement Middleware
+const maintenanceMiddleware = async (req, res, next) => {
+  // Always skip public status checking and server time check
+  if (req.originalUrl.includes('/companies/public-status') || req.originalUrl.includes('/time')) {
+    return next();
+  }
+
+  try {
+    const { prisma } = require('./config/db');
+    const settings = await prisma.systemSettings.findUnique({
+      where: { id: 'singleton' }
+    });
+
+    if (settings && settings.appMode === 'MANUTENCAO') {
+      const forwarded = req.headers['x-forwarded-for'];
+      const clientIp = forwarded ? forwarded.split(',')[0].trim() : (req.socket.remoteAddress || '127.0.0.1');
+
+      let ip = clientIp;
+      if (ip.startsWith('::ffff:')) {
+        ip = ip.substring(7);
+      }
+
+      const allowedIps = (settings.allowlist || '').split(',').map(item => item.trim());
+      const isAllowed = allowedIps.includes(ip) || allowedIps.includes(clientIp);
+
+      if (!isAllowed) {
+        return res.status(503).json({
+          success: false,
+          maintenance: true,
+          maintenanceStart: settings.maintenanceStart,
+          maintenanceEnd: settings.maintenanceEnd,
+          message: 'Aplicação em Manutenção Técnica Programada.'
+        });
+      }
+    }
+  } catch (err) {
+    console.error('[MaintenanceMiddleware] Error checking status, skipping block:', err.message);
+  }
+
+  next();
+};
+app.use(maintenanceMiddleware);
+
+// Serve physical uploaded files
+const fs = require('fs');
+const uploadDir = path.join(__dirname, 'uploads');
+if (!fs.existsSync(uploadDir)) {
+  fs.mkdirSync(uploadDir, { recursive: true });
+}
+app.use('/uploads', express.static(uploadDir));
+
+// Network aligned time endpoint
+app.get('/time', (req, res) => {
+  res.status(200).json({
+    success: true,
+    serverTime: Date.now()
+  });
+});
+
+// 2. Custom Auditing Log Middleware
+app.use(exampleHandler);
+
+// 3. Mount routes under distinct, intuitive prefixes
+app.use('/setup', setupRoutes);
+app.use('/auth', authRoutes);
+app.use('/assets', assetRoutes);
+app.use('/executions', executionRoutes);
+app.use('/support', supportRoutes);
+app.use('/companies', companyRoutes);
+app.use('/realtime', realtimeRoutes);
+
+// Fallback Route for non-existing endpoints
+app.use('*', (req, res) => {
+  res.status(404).json({
+    success: false,
+    message: 'A rota solicitada não existe no servidor do Lubcron.'
+  });
+});
+
+// 4. Centralized exception handling formatting
+app.use(errorHandler);
+
+// 5. Bootstrap Server listener
+app.listen(PORT, '0.0.0.0', () => {
+  console.log('====================================================');
+  console.log(`[Lubcron Server] Rodando no endereço: http://0.0.0.0:${PORT}`);
+  console.log(`[Config Postgres] Host: ${dbConfig.host} | Port: ${dbConfig.port}`);
+  console.log(`[Config Postgres] Timezone: America/Sao_Paulo`);
+  console.log('====================================================');
+
+});

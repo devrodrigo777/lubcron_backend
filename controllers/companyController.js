@@ -1,0 +1,714 @@
+const companyService = require('../services/companyService');
+
+class CompanyController {
+  /**
+   * Registers a brand new corporate tenant and generates its master admin user.
+   */
+  async create(req, res, next) {
+    try {
+      // Security role check
+      if (req.user?.role !== 'SUPER') {
+        return res.status(403).json({
+          success: false,
+          message: 'Acesso negado. Apenas super-administradores do software podem criar empresas.'
+        });
+      }
+
+      const { name, companyId, password } = req.body;
+      const result = await companyService.createTenantWithAdmin(name, companyId, password);
+
+      res.status(210).json({
+        success: true,
+        message: 'Nova empresa e administrador gerenciador provisionados com sucesso!',
+        data: result
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  /**
+   * Lists all existing tenants for the master dashboard view.
+   */
+  async list(req, res, next) {
+    try {
+      // Security role check
+      if (req.user?.role !== 'SUPER') {
+        return res.status(403).json({
+          success: false,
+          message: 'Acesso negado. Apenas super-administradores do software podem visualizar a lista de empresas.'
+        });
+      }
+
+      // Record access log for accessing global admin panel
+      try {
+        const ip = req.headers['x-forwarded-for'] || req.ip || req.socket.remoteAddress || '127.0.0.1';
+        const accessLogService = require('../services/accessLogService');
+        await accessLogService.recordAccess(
+          ip,
+          req.user.email,
+          req.user.name,
+          'Sistema Admin (Painel Global)'
+        );
+      } catch (logErr) {
+        console.error('Erro ao registrar log de acesso ao painel global:', logErr);
+      }
+
+      const tenants = await companyService.getTenantsList();
+      res.status(200).json({
+        success: true,
+        count: tenants.length,
+        data: tenants
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  /**
+   * Updates an existing corporate tenant.
+   */
+  async update(req, res, next) {
+    try {
+      if (req.user?.role !== 'SUPER') {
+        return res.status(403).json({
+          success: false,
+          message: 'Acesso negado. Apenas super-administradores do software podem editar empresas.'
+        });
+      }
+
+      const { id } = req.params;
+      const { name, companyId, notificationRules, shiftScheduleOnExecution, operatingDays, tolerancePolicy } = req.body;
+      const result = await companyService.updateTenant(id, { name, companyId, notificationRules, shiftScheduleOnExecution, operatingDays, tolerancePolicy });
+
+      res.status(200).json({
+        success: true,
+        message: 'Empresa atualizada com sucesso!',
+        data: result
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  /**
+   * Deletes a tenant from the platform.
+   */
+  async remove(req, res, next) {
+    try {
+      // Security role check
+      if (req.user?.role !== 'SUPER') {
+        return res.status(403).json({
+          success: false,
+          message: 'Acesso negado. Apenas super-administradores do software podem deletar empresas.'
+        });
+      }
+
+      const { id } = req.params;
+      if (!id) {
+        return res.status(400).json({
+          success: false,
+          message: 'Parâmetro ID da empresa é obrigatório na rota.'
+        });
+      }
+
+      await companyService.deleteTenant(id);
+      res.status(200).json({
+        success: true,
+        message: 'Empresa e todos os seus dados associados foram deletados.'
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  /**
+   * Retrieves all users associated with the requested company client.
+   */
+  async listUsers(req, res, next) {
+    try {
+      if (req.user?.role !== 'SUPER') {
+        return res.status(403).json({ success: false, message: 'Acesso negado.' });
+      }
+
+      const { id } = req.params; // tenantId
+      const users = await companyService.getUsersByTenant(id);
+
+      res.status(200).json({
+        success: true,
+        data: users
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  /**
+   * Registers a brand new operational/administrative user inside an isolated company client.
+   */
+  async createUser(req, res, next) {
+    try {
+      if (req.user?.role !== 'SUPER') {
+        return res.status(403).json({ success: false, message: 'Acesso negado.' });
+      }
+
+      const { id } = req.params; // tenantId
+      const user = await companyService.createTenantUser(id, req.body);
+
+      res.status(201).json({
+        success: true,
+        data: {
+          id: user.id,
+          email: user.email,
+          username: user.username,
+          name: user.name,
+          role: user.role,
+          permissions: user.permissions,
+          createdAt: user.createdAt,
+          updatedAt: user.updatedAt
+        }
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  /**
+   * Modifies an existing operational/administrative company client user (e.g. changing passwords/scopes).
+   */
+  async updateUser(req, res, next) {
+    try {
+      const { id, userId } = req.params;
+      
+      let payloadToUse = req.body;
+      const isSuper = req.user?.role === 'SUPER';
+
+      if (!isSuper) {
+        // Must be updating their own profile
+        if (!req.user || req.user.id !== userId) {
+          return res.status(403).json({
+            success: false,
+            message: 'Acesso negado. Você só pode alterar o seu próprio perfil.'
+          });
+        }
+        
+        // Ensure tenantId isolation matches
+        if (req.user.tenantId !== id) {
+          return res.status(403).json({
+            success: false,
+            message: 'Acesso negado. Inconsistência de empresa na requisição.'
+          });
+        }
+
+        // Restrict to only allowing display name and password updates. Ignore all other fields from payload.
+        payloadToUse = {};
+        if (req.body.name !== undefined) {
+          payloadToUse.name = req.body.name;
+        }
+        if (req.body.password !== undefined && req.body.password !== '') {
+          payloadToUse.password = req.body.password;
+        }
+      }
+
+      const user = await companyService.updateTenantUser(id, userId, payloadToUse);
+
+      // Record access log for updating user
+      try {
+        const ip = req.headers['x-forwarded-for'] || req.ip || req.socket.remoteAddress || '127.0.0.1';
+        const accessLogService = require('../services/accessLogService');
+        await accessLogService.recordAccess(
+          ip,
+          req.user.email,
+          req.user.name,
+          isSuper 
+            ? `Atualizou usuário: ${user.name} (${user.email}) - Painel Global`
+            : `Atualizou seu próprio perfil de usuário (${user.name})`
+        );
+      } catch (logErr) {
+        console.error('Erro ao registrar log de atualização de usuário:', logErr);
+      }
+
+      res.status(200).json({
+        success: true,
+        data: {
+          id: user.id,
+          email: user.email,
+          username: user.username,
+          name: user.name,
+          role: user.role,
+          permissions: user.permissions,
+          createdAt: user.createdAt,
+          updatedAt: user.updatedAt
+        }
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  /**
+   * Safe removal/revocation of corporate user profiles.
+   */
+  async deleteUser(req, res, next) {
+    try {
+      if (req.user?.role !== 'SUPER') {
+        return res.status(403).json({ success: false, message: 'Acesso negado.' });
+      }
+
+      const { id, userId } = req.params;
+      await companyService.deleteTenantUser(id, userId);
+
+      res.status(200).json({
+        success: true,
+        message: 'Usuário excluído com sucesso.'
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  /**
+   * Retrieves log histories of all logins and panel accesses.
+   */
+  async getAccessLogs(req, res, next) {
+    try {
+      if (req.user?.role !== 'SUPER') {
+        return res.status(403).json({ success: false, message: 'Acesso negado. Ação restrita a Super Admins.' });
+      }
+
+      const page = parseInt(req.query.page || '1', 10);
+      const limit = parseInt(req.query.limit || '10', 10);
+      const search = req.query.search || '';
+
+      const accessLogService = require('../services/accessLogService');
+      const result = await accessLogService.getAccessLogsPaginated({ page, limit, search });
+
+      res.status(200).json({
+        success: true,
+        ...result
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  /**
+   * Retrieves log timeline for CRON executions.
+   */
+  async getCronLogs(req, res, next) {
+    try {
+      if (req.user?.role !== 'SUPER') {
+        return res.status(403).json({ success: false, message: 'Acesso negado. Ação restrita a Super Admins.' });
+      }
+      const { getCronLogs } = require('../utils/cronLogger');
+      const logs = getCronLogs();
+      res.status(200).json({
+        success: true,
+        data: logs
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  /**
+   * Manual trigger / execution of daily cron consolidation.
+   */
+  async runCronOnDemand(req, res, next) {
+    try {
+      if (req.user?.role !== 'SUPER') {
+        return res.status(403).json({ success: false, message: 'Acesso negado. Ação restrita a Super Admins.' });
+      }
+      
+      const scriptPath = require.resolve('../scripts/dailyCron.js');
+      delete require.cache[scriptPath];
+      
+      // Execute the daily consolidation script directly
+      require('../scripts/dailyCron.js');
+      
+      // Short delay to let file operations complete
+      await new Promise(resolve => setTimeout(resolve, 1500));
+      
+      const { getCronLogs } = require('../utils/cronLogger');
+      const logs = getCronLogs();
+      
+      res.status(200).json({
+        success: true,
+        message: 'Rotina de consolidação diária executada com sucesso!',
+        data: logs
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async listDevices(req, res, next) {
+    try {
+      if (req.user?.role !== 'SUPER') {
+        return res.status(403).json({
+          success: false,
+          message: 'Acesso negado. Apenas super-administradores do software podem visualizar os dispositivos.'
+        });
+      }
+
+      const { tenantId } = req.query;
+      const { prisma } = require('../config/db');
+
+      let whereClause = {};
+      if (tenantId) {
+        whereClause.tenantId = tenantId;
+      }
+
+      const subscriptions = await prisma.pushSubscription.findMany({
+        where: whereClause,
+        orderBy: { lastActive: 'desc' }
+      });
+
+      const users = await prisma.user.findMany({
+        select: { id: true, name: true, email: true, username: true, role: true }
+      });
+      const tenants = await prisma.tenant.findMany({
+        select: { id: true, name: true }
+      });
+
+      const userMap = new Map(users.map(u => [u.id, u]));
+      const tenantMap = new Map(tenants.map(t => [t.id, t]));
+      const activeSseClients = global.activeSseClients || [];
+
+      const devices = subscriptions.map(sub => {
+        const userObj = sub.userId ? userMap.get(sub.userId) : null;
+        const tenantObj = sub.tenantId ? tenantMap.get(sub.tenantId) : null;
+        const isOnline = activeSseClients.some(c => c.deviceId === sub.deviceId);
+
+        return {
+          id: sub.id,
+          endpoint: sub.endpoint,
+          hasPush: sub.keys && sub.keys !== '{}',
+          userId: sub.userId,
+          user: userObj ? {
+            id: userObj.id,
+            name: userObj.name,
+            email: userObj.email,
+            username: userObj.username,
+            role: userObj.role
+          } : null,
+          userName: userObj ? userObj.name : 'Desconectado',
+          userEmail: userObj ? userObj.email : null,
+          userRole: userObj ? userObj.role : null,
+          tenantId: sub.tenantId,
+          tenant: tenantObj ? {
+            id: tenantObj.id,
+            name: tenantObj.name
+          } : null,
+          tenantName: tenantObj ? tenantObj.name : 'Nenhum',
+          userAgent: sub.userAgent || 'Desconhecido',
+          deviceId: sub.deviceId || 'Desconhecido',
+          ipAddress: sub.ipAddress || 'Não Registrado',
+          lastActive: sub.lastActive,
+          createdAt: sub.createdAt,
+          isOnline
+        };
+      });
+
+      res.status(200).json({
+        success: true,
+        data: devices
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async logoutDevice(req, res, next) {
+    try {
+      if (req.user?.role !== 'SUPER') {
+        return res.status(403).json({
+          success: false,
+          message: 'Acesso negado. Apenas super-administradores do software podem deslogar dispositivos.'
+        });
+      }
+
+      const { id } = req.params;
+      const { prisma } = require('../config/db');
+
+      const sub = await prisma.pushSubscription.findUnique({
+        where: { id }
+      });
+
+      if (!sub) {
+        return res.status(404).json({
+          success: false,
+          message: 'Dispositivo não encontrado.'
+        });
+      }
+
+      const deviceId = sub.deviceId;
+      const userId = sub.userId;
+
+      // Force logout SSE
+      const activeSseClients = global.activeSseClients || [];
+      const matchingClients = activeSseClients.filter(c => c.deviceId === deviceId);
+
+      if (matchingClients.length > 0) {
+        matchingClients.forEach(c => {
+          try {
+            c.res.write(`data: ${JSON.stringify({ type: 'FORCE_LOGOUT', userId, reason: 'admin_logged_out' })}\n\n`);
+          } catch (err) {
+            console.error('[Admin SSE Logout Error] Erro ao disparar FORCE_LOGOUT:', err);
+          }
+        });
+      }
+
+      // Sync database
+      if (sub.endpoint.startsWith('sse-only-')) {
+        await prisma.pushSubscription.delete({
+          where: { id }
+        });
+      } else {
+        await prisma.pushSubscription.update({
+          where: { id },
+          data: {
+            userId: null,
+            tenantId: null
+          }
+        });
+      }
+
+      res.status(200).json({
+        success: true,
+        message: 'Dispositivo deslogado e desconectado com sucesso!'
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async testPushDevice(req, res, next) {
+    try {
+      if (req.user?.role !== 'SUPER') {
+        return res.status(403).json({
+          success: false,
+          message: 'Acesso negado. Apenas super-administradores do software podem enviar notificações de teste.'
+        });
+      }
+
+      const { id } = req.params;
+      const notificationService = require('../services/notificationService');
+      await notificationService.sendTestPush(id);
+
+      res.status(200).json({
+        success: true,
+        message: 'Notificação push de teste enviada com sucesso!'
+      });
+    } catch (err) {
+      res.status(400).json({
+        success: false,
+        message: err.message || 'Erro ao enviar notificação push de teste.'
+      });
+    }
+  }
+
+  async getTenantConfig(req, res, next) {
+    try {
+      let tenantId = req.user.tenantId;
+      if (req.user?.role === 'SUPER' && req.query.tenantId) {
+        tenantId = req.query.tenantId;
+      }
+      if (!tenantId) {
+        return res.status(400).json({ success: false, message: 'Tenant ID não encontrado.' });
+      }
+      const config = await companyService.getTenantConfig(tenantId);
+      res.status(200).json({
+        success: true,
+        data: config
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async addHoliday(req, res, next) {
+    try {
+      if (req.user?.role !== 'SUPER') {
+        return res.status(403).json({ success: false, message: 'Acesso negado. Apenas super-administradores do software podem adicionar feriados.' });
+      }
+      const { id } = req.params; // tenantId
+      const { date, description } = req.body;
+      const holiday = await companyService.addHoliday(id, date, description);
+      res.status(201).json({
+        success: true,
+        message: 'Feriado adicionado com sucesso!',
+        data: holiday
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async removeHoliday(req, res, next) {
+    try {
+      if (req.user?.role !== 'SUPER') {
+        return res.status(403).json({ success: false, message: 'Acesso negado. Apenas super-administradores do software podem remover feriados.' });
+      }
+      const { holidayId } = req.params;
+      await companyService.removeHoliday(holidayId);
+      res.status(200).json({
+        success: true,
+        message: 'Feriado removido com sucesso!'
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async listServiceTypes(req, res, next) {
+    try {
+      if (req.user?.role !== 'SUPER') {
+        return res.status(403).json({ success: false, message: 'Acesso negado.' });
+      }
+
+      const { id } = req.params; // tenantId
+      const { prisma } = require('../config/db');
+      const serviceTypes = await prisma.serviceType.findMany({
+        where: { tenantId: id },
+        orderBy: { name: 'asc' }
+      });
+
+      res.status(200).json({
+        success: true,
+        data: serviceTypes
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async getSystemSettings(req, res, next) {
+    try {
+      if (req.user?.role !== 'SUPER') {
+        return res.status(403).json({ success: false, message: 'Acesso negado. Apenas super-administradores do software.' });
+      }
+      const { prisma } = require('../config/db');
+      let settings = await prisma.systemSettings.findUnique({
+        where: { id: 'singleton' }
+      });
+      if (!settings) {
+        settings = await prisma.systemSettings.create({
+          data: {
+            id: 'singleton',
+            appMode: 'PRODUCAO',
+            allowlist: '127.0.0.1,::1',
+            maintenanceStart: null,
+            maintenanceEnd: null
+          }
+        });
+      }
+      res.status(200).json({
+        success: true,
+        data: settings
+      });
+    } catch (err) {
+      console.error('[SystemSettings] Error getting settings:', err.message);
+      res.status(200).json({
+        success: true,
+        data: {
+          id: 'singleton',
+          appMode: 'PRODUCAO',
+          allowlist: '127.0.0.1,::1',
+          maintenanceStart: null,
+          maintenanceEnd: null
+        }
+      });
+    }
+  }
+
+  async updateSystemSettings(req, res, next) {
+    try {
+      if (req.user?.role !== 'SUPER') {
+        return res.status(403).json({ success: false, message: 'Acesso negado.' });
+      }
+      const { appMode, allowlist, maintenanceStart, maintenanceEnd } = req.body;
+      const { prisma } = require('../config/db');
+      
+      const settings = await prisma.systemSettings.upsert({
+        where: { id: 'singleton' },
+        update: {
+          appMode: appMode || 'PRODUCAO',
+          allowlist: allowlist || '127.0.0.1,::1',
+          maintenanceStart: maintenanceStart || null,
+          maintenanceEnd: maintenanceEnd || null
+        },
+        create: {
+          id: 'singleton',
+          appMode: appMode || 'PRODUCAO',
+          allowlist: allowlist || '127.0.0.1,::1',
+          maintenanceStart: maintenanceStart || null,
+          maintenanceEnd: maintenanceEnd || null
+        }
+      });
+      
+      res.status(200).json({
+        success: true,
+        message: 'Configurações de acesso atualizadas com sucesso!',
+        data: settings
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async getPublicSystemStatus(req, res, next) {
+    try {
+      const { prisma } = require('../config/db');
+      let settings = null;
+      try {
+        settings = await prisma.systemSettings.findUnique({
+          where: { id: 'singleton' }
+        });
+      } catch (dbErr) {
+        console.error('[SystemSettings DB Error] Fallback to defaults:', dbErr.message);
+      }
+
+      if (!settings) {
+        settings = {
+          appMode: 'PRODUCAO',
+          allowlist: '127.0.0.1,::1',
+          maintenanceStart: null,
+          maintenanceEnd: null
+        };
+      }
+      
+      const forwarded = req.headers['x-forwarded-for'];
+      const clientIp = forwarded ? forwarded.split(',')[0].trim() : (req.socket.remoteAddress || '127.0.0.1');
+      
+      let ip = clientIp;
+      if (ip.startsWith('::ffff:')) {
+        ip = ip.substring(7);
+      }
+      
+      const allowedIps = (settings.allowlist || '').split(',').map(item => item.trim());
+      const isAllowed = allowedIps.includes(ip) || allowedIps.includes(clientIp);
+      
+      res.status(200).json({
+        success: true,
+        appMode: settings.appMode,
+        maintenanceStart: settings.maintenanceStart,
+        maintenanceEnd: settings.maintenanceEnd,
+        clientIp: clientIp,
+        isAllowed: isAllowed
+      });
+    } catch (err) {
+      console.error('[SystemSettings] Error getting public status:', err.message);
+      res.status(200).json({
+        success: true,
+        appMode: 'PRODUCAO',
+        maintenanceStart: null,
+        maintenanceEnd: null,
+        clientIp: '127.0.0.1',
+        isAllowed: true
+      });
+    }
+  }
+}
+
+module.exports = new CompanyController();

@@ -1,0 +1,1206 @@
+const { prisma } = require('../config/db');
+
+async function filterHolidaysAndNonOperatingDays(tasks, tenantId) {
+  if (!tasks || tasks.length === 0) return [];
+  const tenant = await prisma.tenant.findUnique({
+    where: { id: tenantId },
+    include: { holidays: true }
+  });
+  if (!tenant) return tasks;
+
+  let operatingDays = [1, 2, 3, 4, 5];
+  try {
+    if (tenant.operatingDays) {
+      operatingDays = JSON.parse(tenant.operatingDays);
+    }
+  } catch (e) {
+    // Keep default
+  }
+
+  const holidayDates = new Set((tenant.holidays || []).map(h => h.date));
+
+  return tasks.filter(task => {
+    if (
+      task.status === 'EXECUTADA' || 
+      task.status === 'EXECUTED' || 
+      task.status === 'CANCELADA' || 
+      task.status === 'REPROGRAMADA'
+    ) {
+      return true;
+    }
+
+    const isHoliday = holidayDates.has(task.date);
+
+    const parts = task.date.split('-');
+    const dObj = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10), 12, 0, 0);
+    const dayOfWeekNum = dObj.getDay();
+
+    const isOpDay = operatingDays.includes(dayOfWeekNum);
+
+    return !isHoliday && isOpDay;
+  });
+}
+
+class ExecutionService {
+  /**
+   * Safe transaction to record a task execution and update the point's lastPerformedAt timestamp.
+   */
+  async recordExecution(payload) {
+    const {
+      pointId,
+      tenantId,
+      status, // EXECUTED, NOT_EXECUTED, REPROGRAMMED
+      failureReason,
+      photoUrl,
+      technicianName,
+      technicianId,
+      quantity,
+      duration,
+      temperature,
+      wasDeenergized,
+      deenergizationJustification,
+      wasteQuantity,
+      wasteUnitPrice,
+      scheduledDate
+    } = payload;
+
+    return await prisma.$transaction(async (tx) => {
+      // Fetch point and lubricant details inside the transaction first to capture current prices
+      const point = await tx.lubricationPoint.findUnique({
+        where: { id: pointId },
+        include: {
+          lubricant: true,
+          equipment: {
+            include: {
+              area: true
+            }
+          }
+        }
+      });
+
+      const matchedLubePrice = point?.lubricant?.pricePerUnit || 0.0;
+      const qtyVal = parseFloat(quantity) || point?.quantity || 0.0;
+      const calculatedTotalPrice = qtyVal * matchedLubePrice;
+
+      // 1. Log the execution record (with historical price and total price)
+      const execution = await tx.execution.create({
+        data: {
+          pointId,
+          tenantId,
+          status,
+          failureReason: failureReason || null,
+          photoUrl: photoUrl || null,
+          technicianName,
+          technicianId,
+          quantity: String(quantity),
+          duration: parseInt(duration || '0', 10),
+          temperature: temperature ? parseFloat(temperature) : null,
+          wasDeenergized: wasDeenergized !== undefined ? wasDeenergized : null,
+          requiresDeenergization: point?.requiresDeenergization || false,
+          deenergizationJustification: deenergizationJustification || null,
+          pricePerUnit: matchedLubePrice,
+          totalPrice: calculatedTotalPrice,
+          pointName: point?.name || 'Ponto de Lubrificação',
+          equipmentName: point?.equipment?.name || 'Equipamento',
+          areaName: point?.equipment?.area?.name || '',
+          lubricantName: point?.lubricant?.name || '',
+          lubricantUnit: point?.lubricant?.quantityUnit || point?.quantityUnit || 'g',
+          performedAt: new Date()
+        }
+      });
+
+      // 2. If successfully performed, update the last performed date on the LubricationPoint
+      if (status === 'EXECUTED') {
+        await tx.lubricationPoint.update({
+          where: { id: pointId },
+          data: {
+            lastPerformedAt: new Date()
+          }
+        });
+
+        if (point && point.lubricant) {
+          const uName = technicianName || 'Técnico';
+
+          // Decrement stock if trackStock is active
+          if (point.lubricant.trackStock) {
+            await tx.lubricant.update({
+              where: { id: point.lubricantId },
+              data: {
+                currentStock: {
+                  decrement: qtyVal
+                }
+              }
+            });
+
+            await tx.sustainabilityLog.create({
+              data: {
+                lubricantId: point.lubricantId,
+                type: 'STOCK_OUT',
+                quantity: qtyVal,
+                performedBy: uName,
+                notes: `Consumido na execução do ponto: ${point.name}`,
+                unitPrice: matchedLubePrice,
+                totalPrice: calculatedTotalPrice,
+                tenantId
+              }
+            });
+          }
+
+          // Register waste if manually selected (wasteQuantity provided and greater than zero)
+          if (wasteQuantity !== undefined && wasteQuantity !== null && parseFloat(wasteQuantity) > 0) {
+            const wQty = parseFloat(wasteQuantity);
+            const wUnitPrice = point?.lubricant?.wastePricePerLiter !== null && point?.lubricant?.wastePricePerLiter !== undefined
+              ? parseFloat(point.lubricant.wastePricePerLiter)
+              : 0.0;
+            const wTotalPrice = parseFloat((wQty * wUnitPrice).toFixed(2));
+
+            await tx.sustainabilityLog.create({
+              data: {
+                lubricantId: point.lubricantId,
+                type: 'WASTE_GENERATED',
+                quantity: wQty,
+                performedBy: uName,
+                notes: `Resíduo registrado manualmente na troca de óleo do ponto: ${point.name}`,
+                unitPrice: wUnitPrice,
+                totalPrice: wTotalPrice,
+                tenantId
+              }
+            });
+          }
+        }
+      }
+
+      // Generate notification for administrators atomic with the transaction
+      try {
+        const ptDetails = await tx.lubricationPoint.findUnique({
+          where: { id: pointId },
+          include: { equipment: true }
+        });
+        const ptName = ptDetails ? ptDetails.name : 'Ponto';
+        const eqName = (ptDetails && ptDetails.equipment) ? ptDetails.equipment.name : 'Equipamento';
+        
+        const actionMsg = status === 'EXECUTED' 
+          ? 'realizou com sucesso' 
+          : (status === 'REPROGRAMMED' ? 'reagendou' : 'registrou como não executada/recusada');
+        
+        const detailsMsg = `O técnico ${technicianName || 'Técnico'} ${actionMsg} a manutenção no ponto "${ptName}" do equipamento "${eqName}".`;
+        
+        await tx.notification.create({
+          data: {
+            tenantId,
+            title: 'Atividade de Campo Registrada',
+            message: detailsMsg,
+            type: 'EXECUTION'
+          }
+        });
+      } catch (err) {
+        console.error('Erro ao salvar notificação de execução:', err);
+      }
+
+      // Sync physical ScheduledTask record
+      try {
+        const formatBahiaDate = (dateObj) => {
+          return new Intl.DateTimeFormat('en-CA', {
+            timeZone: 'America/Bahia',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit'
+          }).format(dateObj);
+        };
+        const dateToUse = scheduledDate || formatBahiaDate(new Date());
+
+        const existingSched = await tx.scheduledTask.findFirst({
+          where: { pointId, date: dateToUse }
+        });
+
+        const mappedStatus = status === 'EXECUTED' ? 'EXECUTADA' : 'PENDENTE';
+
+        if (existingSched) {
+          await tx.scheduledTask.update({
+            where: { id: existingSched.id },
+            data: { status: mappedStatus }
+          });
+        } else {
+          await tx.scheduledTask.create({
+            data: {
+              pointId,
+              date: dateToUse,
+              status: mappedStatus,
+              tenantId
+            }
+          });
+        }
+      } catch (err) {
+        console.error('Erro ao sincronizar ScheduledTask em recordExecution:', err);
+      }
+
+      return execution;
+    });
+  }
+
+  /**
+   * Logs a TaskAction (rescheduling/reprogramming or canceling operations)
+   */
+  async recordTaskAction(payload) {
+    const {
+      pointId,
+      actionType,
+      reasonCategory,
+      customReason,
+      originalDueDate,
+      newDueDate,
+      technicianName,
+      tenantId
+    } = payload;
+
+    return await prisma.$transaction(async (tx) => {
+      // 1. Create the TaskAction record (using valid schema fields)
+      const action = await tx.taskAction.create({
+        data: {
+          pointId,
+          date: String(originalDueDate),
+          action: actionType,
+          reason: `${reasonCategory || ''} - ${customReason || ''}`,
+          reprogrammedToDate: newDueDate ? String(newDueDate) : null,
+          userName: technicianName || 'Técnico',
+          tenantId,
+          performedAt: new Date()
+        }
+      });
+
+      // 2. Sync physical ScheduledTask record
+      try {
+        const dateToUse = String(originalDueDate);
+        const existingSched = await tx.scheduledTask.findFirst({
+          where: { pointId, date: dateToUse }
+        });
+
+        const mappedStatus = actionType === 'CANCEL' ? 'CANCELADA' : 'REPROGRAMADA';
+
+        if (existingSched) {
+          await tx.scheduledTask.update({
+            where: { id: existingSched.id },
+            data: { 
+              status: mappedStatus,
+              reprogrammedTo: newDueDate ? String(newDueDate) : null
+            }
+          });
+        } else {
+          await tx.scheduledTask.create({
+            data: {
+              pointId,
+              date: dateToUse,
+              status: mappedStatus,
+              reprogrammedTo: newDueDate ? String(newDueDate) : null,
+              tenantId
+            }
+          });
+        }
+      } catch (err) {
+        console.error('Erro ao sincronizar ScheduledTask em recordTaskAction:', err);
+      }
+
+      // 3. Gerar notificação para os administradores
+      try {
+        const point = await tx.lubricationPoint.findUnique({
+          where: { id: pointId },
+          include: {
+            equipment: true
+          }
+        });
+        const pointName = point?.name || 'Ponto';
+        const eqName = point?.equipment?.name || 'Equipamento';
+        
+        let title = '';
+        let message = '';
+        const formattedOriginalDate = originalDueDate ? String(originalDueDate).split('-').reverse().join('/') : '';
+        const formattedNewDate = newDueDate ? String(newDueDate).split('-').reverse().join('/') : '';
+
+        if (actionType === 'REPROGRAM') {
+          title = 'Atividade Reprogramada';
+          message = `A atividade do ponto "${pointName}" (${eqName}) planejada para ${formattedOriginalDate} foi reprogramada por ${technicianName || 'Técnico'} para ${formattedNewDate}. Motivo: ${reasonCategory || ''} - ${customReason || ''}`;
+        } else if (actionType === 'CANCEL') {
+          title = 'Atividade Cancelada / Postergada';
+          message = `A atividade do ponto "${pointName}" (${eqName}) planejada para ${formattedOriginalDate} foi cancelada / postergada por ${technicianName || 'Técnico'}. Motivo: ${reasonCategory || ''} - ${customReason || ''}`;
+        } else {
+          title = 'Atividade Modificada';
+          message = `A atividade do ponto "${pointName}" (${eqName}) planejada para ${formattedOriginalDate} foi modificada por ${technicianName || 'Técnico'}.`;
+        }
+
+        const notificationService = require('./notificationService');
+        await notificationService.createNotification({
+          tenantId,
+          title,
+          message,
+          type: 'EXECUTION',
+          targetAudience: 'ADMINS_ONLY'
+        });
+      } catch (notifErr) {
+        console.error('Erro ao disparar notificação administrativa de adiamento/reprogramação:', notifErr);
+      }
+
+      return action;
+    });
+  }
+
+  async getTaskActions(tenantId, date, startDate, endDate) {
+    const where = { tenantId };
+    if (date) {
+      where.date = date;
+    } else if (startDate && endDate) {
+      where.date = {
+        gte: startDate,
+        lte: endDate
+      };
+    }
+    return await prisma.taskAction.findMany({
+      where,
+      orderBy: { performedAt: 'desc' }
+    });
+  }
+
+  async getScheduledTasks(tenantId, { startDate, endDate }) {
+    const where = { 
+      tenantId,
+      point: {
+        isDeleted: false,
+        isActive: true,
+        equipment: {
+          isDeleted: false,
+          isActive: true,
+          area: {
+            isDeleted: false,
+            isActive: true
+          }
+        }
+      }
+    };
+    if (startDate && endDate) {
+      where.date = {
+        gte: startDate,
+        lte: endDate
+      };
+    }
+    const tasks = await prisma.scheduledTask.findMany({
+      where,
+      include: {
+        point: {
+          include: {
+            lubricant: true,
+            equipment: {
+              include: {
+                area: true
+              }
+            }
+          }
+        }
+      },
+      orderBy: { date: 'asc' }
+    });
+
+    return await filterHolidaysAndNonOperatingDays(tasks, tenantId);
+  }
+
+  /**
+   * Retrieves overall historical logs.
+   */
+  async getExecutionLogs(tenantId, limit = 50, startDate, endDate) {
+    const where = { tenantId };
+    if (startDate && endDate) {
+      where.performedAt = {
+        gte: new Date(startDate + "T00:00:00.000-03:00"),
+        lte: new Date(endDate + "T23:59:59.999-03:00")
+      };
+    }
+
+    const rows = await prisma.execution.findMany({
+      where,
+      include: {
+        point: {
+          include: {
+            lubricant: true,
+            equipment: {
+              include: {
+                area: true
+              }
+            }
+          }
+        }
+      },
+      orderBy: {
+        performedAt: 'desc'
+      },
+      take: parseInt(limit, 10)
+    });
+
+    return rows.map(r => ({
+      id: r.id,
+      status: r.status,
+      performedAt: r.performedAt,
+      technicianName: r.technicianName,
+      technicianId: r.technicianId,
+      pointId: r.pointId,
+      pointName: r.pointName || r.point?.name || 'Ponto de Lubrificação',
+      equipmentName: r.equipmentName || r.point?.equipment?.name || 'Equipamento',
+      areaName: r.areaName || r.point?.equipment?.area?.name || '',
+      lubricantName: r.lubricantName || r.point?.lubricant?.name || '',
+      lubricantUnit: r.lubricantUnit || r.point?.lubricant?.quantityUnit || 'g',
+      lubricantId: r.point?.lubricantId || r.point?.lubricant?.id || '',
+      pricePerUnit: r.pricePerUnit,
+      totalPrice: r.totalPrice,
+      photoUrl: r.photoUrl,
+      quantity: r.quantity,
+      duration: r.duration,
+      temperature: r.temperature,
+      wasDeenergized: r.wasDeenergized,
+      requiresDeenergization: r.requiresDeenergization || r.point?.requiresDeenergization || false,
+      deenergizationJustification: r.deenergizationJustification,
+      failureReason: r.failureReason,
+      workOrderId: r.workOrderId,
+      remarks: r.deenergizationJustification || '',
+      createdAt: r.createdAt
+    }));
+  }
+
+  /**
+   * Retrieves lightweight historical logs for fast loading of dashboards and calendars.
+   */
+  async getExecutionLogsLight(tenantId, limit = 5000, startDate, endDate) {
+    const where = { tenantId };
+    if (startDate && endDate) {
+      where.performedAt = {
+        gte: new Date(startDate + "T00:00:00.000-03:00"),
+        lte: new Date(endDate + "T23:59:59.999-03:00")
+      };
+    }
+
+    return await prisma.execution.findMany({
+      where,
+      select: {
+        id: true,
+        pointId: true,
+        status: true,
+        performedAt: true,
+        technicianName: true,
+        technicianId: true,
+        pointName: true,
+        equipmentName: true,
+        areaName: true,
+        lubricantName: true,
+        lubricantUnit: true,
+        quantity: true,
+        photoUrl: true,
+        failureReason: true,
+        workOrderId: true,
+        temperature: true,
+        wasDeenergized: true,
+        requiresDeenergization: true,
+        deenergizationJustification: true,
+        pricePerUnit: true,
+        totalPrice: true,
+        createdAt: true
+      },
+      orderBy: {
+        performedAt: 'desc'
+      },
+      take: parseInt(limit, 10)
+    });
+  }
+
+  /**
+   * Fast IoT Query using Prisma ORM for maximized speed and execution logs.
+   */
+  async queryIoTTelemetry(pointId) {
+    return await prisma.execution.findMany({
+      where: {
+        pointId: pointId
+      },
+      select: {
+        id: true,
+        status: true,
+        performedAt: true,
+        technicianName: true,
+        temperature: true
+      },
+      orderBy: {
+        performedAt: 'desc'
+      },
+      take: 10
+    });
+  }
+
+  /**
+   * Return high performance dashboard metrics and indicators computed on the backend.
+   */
+  async getDashboardMetrics(tenantId) {
+    const now = new Date();
+    
+    // 1. Total monitored assets & total points (filtering isDeleted: false, isActive: true)
+    const totalEquipments = await prisma.equipment.count({
+      where: {
+        tenantId,
+        isDeleted: false,
+        isActive: true,
+        area: {
+          isDeleted: false,
+          isActive: true
+        }
+      }
+    });
+
+    const totalPoints = await prisma.lubricationPoint.count({
+      where: {
+        tenantId,
+        isDeleted: false,
+        isActive: true,
+        equipment: {
+          isDeleted: false,
+          isActive: true,
+          area: {
+            isDeleted: false,
+            isActive: true
+          }
+        }
+      }
+    });
+
+    // 2. Fetch active lubrication points list
+    const pointsList = await prisma.lubricationPoint.findMany({
+      where: {
+        tenantId,
+        isDeleted: false,
+        isActive: true,
+        equipment: {
+          isDeleted: false,
+          isActive: true,
+          area: {
+            isDeleted: false,
+            isActive: true
+          }
+        }
+      },
+      select: { 
+        id: true, 
+        frequencyDays: true, 
+        lastPerformedAt: true, 
+        operationState: true,
+        startDate: true,
+        createdAt: true
+      }
+    });
+
+    // 3. Pending points count (where operationState !== 'PARADO' AND (lastPerformedAt is null OR exceeded the frequency limit))
+    const pendingPointsCount = pointsList.filter(p => {
+      if (!p.lastPerformedAt) return true;
+      const diffMs = now.getTime() - new Date(p.lastPerformedAt).getTime();
+      const diffDays = diffMs / (1000 * 60 * 60 * 24);
+      return diffDays >= p.frequencyDays;
+    }).length;
+
+    // Fetch executions, task actions, and scheduled tasks early for adherence and chart mapping
+    const allExecutions = await prisma.execution.findMany({
+      where: { tenantId },
+      select: { pointId: true, status: true, performedAt: true }
+    });
+
+    const allTaskActions = await prisma.taskAction.findMany({
+      where: { tenantId },
+      select: { pointId: true, action: true, date: true }
+    });
+
+    const latestAlerts = await prisma.equipmentAlert.findMany({
+      where: { tenantId },
+      orderBy: { triggeredAt: 'desc' },
+      take: 3
+    });
+
+    // Helper for Bahia timezone
+    const formatBahiaDate = (dateObj) => {
+      return new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'America/Bahia',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      }).format(dateObj);
+    };
+
+    const todayBahiaStr = formatBahiaDate(now);
+    const parts = todayBahiaStr.split('-');
+    const bYear = parseInt(parts[0], 10);
+    const bMonth = parseInt(parts[1], 10) - 1;
+    const bDay = parseInt(parts[2], 10);
+
+    // Calculate actual Adherence (Executed vs Non-Executed) for the weekly period (last 7 days)
+    const sevenDaysAgo = new Date(bYear, bMonth, bDay, 12, 0, 0, 0);
+    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+    const sevenDaysAgoStr = formatBahiaDate(sevenDaysAgo);
+
+    const physicalTasks7DaysRaw = await prisma.scheduledTask.findMany({
+      where: {
+        tenantId,
+        date: {
+          gte: sevenDaysAgoStr,
+          lte: todayBahiaStr
+        },
+        point: {
+          isDeleted: false,
+          isActive: true,
+          equipment: {
+            isDeleted: false,
+            isActive: true,
+            area: {
+              isDeleted: false,
+              isActive: true
+            }
+          }
+        }
+      }
+    });
+
+    const physicalTasks7Days = await filterHolidaysAndNonOperatingDays(physicalTasks7DaysRaw, tenantId);
+
+    const hasPhysicalTasks7 = physicalTasks7Days.length > 0;
+    let programadas7 = 0;
+    let executadas7 = 0;
+
+    const activePointsList = pointsList;
+
+    if (hasPhysicalTasks7) {
+      programadas7 = physicalTasks7Days.length;
+      executadas7 = physicalTasks7Days.filter(t => t.status === 'EXECUTADA').length;
+    } else {
+      // Math fallback for the last 7 days
+      const sevenDays = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(bYear, bMonth, bDay, 12, 0, 0, 0);
+        d.setDate(d.getDate() - i);
+        sevenDays.push(formatBahiaDate(d));
+      }
+
+      activePointsList.forEach(point => {
+        const startBaseStr = point.startDate || '2024-01-01';
+        const startBase = startBaseStr.includes('T') ? new Date(startBaseStr) : new Date(startBaseStr + 'T12:00:00');
+        startBase.setHours(12, 0, 0, 0);
+
+        sevenDays.forEach(dStr => {
+          const parts = dStr.split('-');
+          const targetDay = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10), 12, 0, 0, 0);
+
+          const diffMs = targetDay.getTime() - startBase.getTime();
+          const diffDays = Math.round(diffMs / 86400000);
+
+          if (diffDays >= 0) {
+            const freq = point.frequencyDays || 30;
+            if (diffDays % freq === 0) {
+              programadas7++;
+
+              const exec = allExecutions.find(e => e.pointId === point.id && formatBahiaDate(e.performedAt) === dStr);
+              if (exec && exec.status === 'EXECUTED') {
+                executadas7++;
+              }
+            }
+          }
+        });
+      });
+    }
+
+    const currentAdherence = programadas7 > 0 
+      ? Math.round((executadas7 / programadas7) * 100) 
+      : 100;
+
+    // Prev adherence from 14 days ago to 7 days ago
+    const prev14Days = new Date(bYear, bMonth, bDay, 12, 0, 0, 0);
+    prev14Days.setDate(prev14Days.getDate() - 14);
+    const prev14DaysStr = formatBahiaDate(prev14Days);
+
+    const physicalTasksPrev7DaysRaw = await prisma.scheduledTask.findMany({
+      where: {
+        tenantId,
+        date: {
+          gte: prev14DaysStr,
+          lt: sevenDaysAgoStr
+        },
+        point: {
+          isDeleted: false,
+          isActive: true,
+          equipment: {
+            isDeleted: false,
+            isActive: true,
+            area: {
+              isDeleted: false,
+              isActive: true
+            }
+          }
+        }
+      }
+    });
+
+    const physicalTasksPrev7Days = await filterHolidaysAndNonOperatingDays(physicalTasksPrev7DaysRaw, tenantId);
+
+    const hasPhysicalPrev = physicalTasksPrev7Days.length > 0;
+    let programadasPrev = 0;
+    let executadasPrev = 0;
+
+    if (hasPhysicalPrev) {
+      programadasPrev = physicalTasksPrev7Days.length;
+      executadasPrev = physicalTasksPrev7Days.filter(t => t.status === 'EXECUTADA').length;
+    } else {
+      const prevSevenDays = [];
+      for (let i = 13; i > 6; i--) {
+        const d = new Date(bYear, bMonth, bDay, 12, 0, 0, 0);
+        d.setDate(d.getDate() - i);
+        prevSevenDays.push(formatBahiaDate(d));
+      }
+
+      activePointsList.forEach(point => {
+        const startBaseStr = point.startDate || '2024-01-01';
+        const startBase = startBaseStr.includes('T') ? new Date(startBaseStr) : new Date(startBaseStr + 'T12:00:00');
+        startBase.setHours(12, 0, 0, 0);
+
+        prevSevenDays.forEach(dStr => {
+          const parts = dStr.split('-');
+          const targetDay = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10), 12, 0, 0, 0);
+
+          const diffMs = targetDay.getTime() - startBase.getTime();
+          const diffDays = Math.round(diffMs / 86400000);
+
+          if (diffDays >= 0) {
+            const freq = point.frequencyDays || 30;
+            if (diffDays % freq === 0) {
+              programadasPrev++;
+
+              const exec = allExecutions.find(e => e.pointId === point.id && formatBahiaDate(e.performedAt) === dStr);
+              if (exec && exec.status === 'EXECUTED') {
+                executadasPrev++;
+              }
+            }
+          }
+        });
+      });
+    }
+
+    const prevAdherence = programadasPrev > 0
+      ? Math.round((executadasPrev / programadasPrev) * 100)
+      : 100;
+
+    const percentageComparison = currentAdherence - prevAdherence;
+
+    // Light points status summary
+    const activePoints = activePointsList.length;
+    const stoppedPoints = pointsList.filter(p => p.operationState === 'PARADO').length;
+
+    const execsMap = {};
+    allExecutions.forEach(exec => {
+      const execDateStr = formatBahiaDate(exec.performedAt);
+      execsMap[`${exec.pointId}_${execDateStr}`] = exec;
+    });
+
+    const execsByPointInRange = {};
+    allExecutions.forEach(exec => {
+      const execDateStr = formatBahiaDate(exec.performedAt);
+      if (!execsByPointInRange[exec.pointId]) {
+        execsByPointInRange[exec.pointId] = [];
+      }
+      execsByPointInRange[exec.pointId].push(exec);
+    });
+
+    const actionsMap = {};
+    allTaskActions.forEach(act => {
+      actionsMap[`${act.pointId}_${act.date}`] = act;
+    });
+
+    // 6. Adherence by day for the last 7 days based on physical ScheduledTask + dynamic fallback
+    const physicalTasksRaw = await prisma.scheduledTask.findMany({
+      where: {
+        tenantId,
+        date: {
+          gte: sevenDaysAgoStr,
+          lte: todayBahiaStr
+        }
+      }
+    });
+
+    const physicalTasks = await filterHolidaysAndNonOperatingDays(physicalTasksRaw, tenantId);
+
+    const adherenceByDay = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(bYear, bMonth, bDay, 12, 0, 0, 0);
+      d.setDate(d.getDate() - i);
+      
+      const dStr = formatBahiaDate(d);
+
+      let plannedToday = 0;
+      let executedToday = 0;
+      let reprogrammedToday = 0;
+      let canceledToday = 0;
+
+      // 1. Calculate how many active points are scheduled on this day (physical or math fallback)
+      for (const p of activePointsList) {
+        const physicalTask = physicalTasks.find(t => t.pointId === p.id && t.date === dStr);
+
+        if (physicalTask) {
+          plannedToday++;
+          if (physicalTask.status === 'EXECUTADA') {
+            executedToday++;
+          } else if (physicalTask.status === 'REPROGRAMADA') {
+            reprogrammedToday++;
+          } else if (physicalTask.status === 'CANCELADA') {
+            canceledToday++;
+          }
+        } else {
+          // Math fallback
+          const startBaseStr = p.startDate || '2024-01-01';
+          const startBase = startBaseStr.includes('T') ? new Date(startBaseStr) : new Date(startBaseStr + 'T12:00:00');
+          startBase.setHours(12, 0, 0, 0);
+
+          const targetDay = new Date(d);
+          targetDay.setHours(12, 0, 0, 0);
+
+          const diffMs = targetDay.getTime() - startBase.getTime();
+          const diffDays = Math.round(diffMs / 86400000);
+
+          if (diffDays >= 0) {
+            const freq = p.frequencyDays || 30;
+            if (diffDays % freq === 0) {
+              plannedToday++;
+
+              // Check if we have an execution on this day
+              const exec = allExecutions.find(e => e.pointId === p.id && formatBahiaDate(e.performedAt) === dStr);
+              if (exec && exec.status === 'EXECUTED') {
+                executedToday++;
+              } else {
+                // Check if we had a task action
+                const act = allTaskActions.find(a => a.pointId === p.id && a.date === dStr);
+                if (act) {
+                  if (act.action === 'CANCEL') {
+                    canceledToday++;
+                  } else if (act.action === 'REPROGRAM') {
+                    reprogrammedToday++;
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      // If physical tasks are present, executedToday, reprogrammedToday, canceledToday are already handled above.
+      // But we can also overlay physical database entries with any active table records to be absolutely bulletproof.
+      const hasPhysicalTasksForDay = physicalTasks.some(t => t.date === dStr);
+      if (!hasPhysicalTasksForDay) {
+        // Fallback checks from allExecutions and allTaskActions
+        allExecutions.forEach(exec => {
+          const execDateStr = formatBahiaDate(exec.performedAt);
+          if (execDateStr === dStr && exec.status === 'EXECUTED') {
+            executedToday++;
+          }
+        });
+
+        allTaskActions.forEach(act => {
+          if (act.date === dStr) {
+            if (act.action === 'CANCEL') {
+              canceledToday++;
+            } else if (act.action === 'REPROGRAM') {
+              reprogrammedToday++;
+            }
+          }
+        });
+      }
+
+      const adherence = plannedToday > 0 ? Math.round((executedToday / plannedToday) * 100) : 100;
+      adherenceByDay.push({
+        date: dStr,
+        adherence,
+        total: plannedToday,
+        executed: executedToday,
+        reprogrammed: reprogrammedToday,
+        canceled: canceledToday
+      });
+    }
+
+    return {
+      totalEquipments,
+      totalPoints,
+      pendingPoints: pendingPointsCount,
+      adherenceVal: currentAdherence,
+      percentageComparison,
+      latestAlerts,
+      pointsStatusSummary: {
+        active: activePoints,
+        stopped: stoppedPoints
+      },
+      adherenceByDay
+    };
+  }
+
+  /**
+   * Fast paginated query with on-demand database filters for high density execution reports.
+   */
+  async getHistoryPaginated(tenantId, {
+    page = 1,
+    limit = 25,
+    startDate,
+    endDate,
+    status,
+    equipmentSearch,
+    technicianSearch,
+    pointSearch,
+    areaIds
+  }) {
+    const pageNum = parseInt(page, 10) || 1;
+    const limitNum = parseInt(limit, 10) || 25;
+    const skip = (pageNum - 1) * limitNum;
+
+    const where = { tenantId };
+
+    if (startDate && endDate) {
+      where.performedAt = {
+        gte: new Date(startDate + "T00:00:00.000-03:00"),
+        lte: new Date(endDate + "T23:59:59.999-03:00")
+      };
+    }
+
+    if (status && status !== 'all') {
+      where.status = status;
+    }
+
+    if (technicianSearch) {
+      where.technicianName = { contains: technicianSearch, mode: 'insensitive' };
+    }
+
+    // Filter inner relations securely
+    if (equipmentSearch || pointSearch || areaIds) {
+      const AND = [];
+
+      if (pointSearch) {
+        AND.push({
+          point: {
+            name: { contains: pointSearch, mode: 'insensitive' }
+          }
+        });
+      }
+
+      if (equipmentSearch) {
+        AND.push({
+          point: {
+            equipment: {
+              name: { contains: equipmentSearch, mode: 'insensitive' }
+            }
+          }
+        });
+      }
+
+      if (areaIds) {
+        let parsedAreaIds = [];
+        try {
+          parsedAreaIds = Array.isArray(areaIds) ? areaIds : JSON.parse(areaIds);
+        } catch (e) {
+          parsedAreaIds = [areaIds];
+        }
+
+        if (parsedAreaIds.length > 0) {
+          AND.push({
+            point: {
+              equipment: {
+                areaId: { in: parsedAreaIds }
+              }
+            }
+          });
+        }
+      }
+
+      if (AND.length > 0) {
+        where.AND = AND;
+      }
+    }
+
+    const [totalCount, rows] = await Promise.all([
+      prisma.execution.count({ where }),
+      prisma.execution.findMany({
+        where,
+        orderBy: { performedAt: 'desc' },
+        skip,
+        take: limitNum,
+        include: {
+          point: {
+            include: {
+              lubricant: true,
+              equipment: {
+                include: {
+                  area: true
+                }
+              }
+            }
+          }
+        }
+      })
+    ]);
+
+    const logs = rows.map(r => ({
+      id: r.id,
+      status: r.status,
+      performedAt: r.performedAt,
+      technicianName: r.technicianName,
+      technicianId: r.technicianId,
+      pointId: r.pointId,
+      pointName: r.pointName || r.point?.name || 'Ponto de Lubrificação',
+      equipmentName: r.equipmentName || r.point?.equipment?.name || 'Equipamento',
+      areaName: r.areaName || r.point?.equipment?.area?.name || '',
+      lubricantName: r.lubricantName || r.point?.lubricant?.name || '',
+      lubricantUnit: r.lubricantUnit || r.point?.lubricant?.quantityUnit || 'g',
+      lubricantId: r.point?.lubricantId || r.point?.lubricant?.id || '',
+      pricePerUnit: r.pricePerUnit,
+      totalPrice: r.totalPrice,
+      photoUrl: r.photoUrl,
+      quantity: r.quantity,
+      duration: r.duration,
+      temperature: r.temperature,
+      wasDeenergized: r.wasDeenergized,
+      requiresDeenergization: r.requiresDeenergization || r.point?.requiresDeenergization || false,
+      deenergizationJustification: r.deenergizationJustification,
+      failureReason: r.failureReason,
+      workOrderId: r.workOrderId,
+      remarks: r.deenergizationJustification || ''
+    }));
+
+    return {
+      totalCount,
+      page: pageNum,
+      limit: limitNum,
+      totalPages: Math.ceil(totalCount / limitNum),
+      logs
+    };
+  }
+
+  async getDelayedTasksPaginated(tenantId, { page = 1, limit = 8, search = "" }) {
+    const pageNum = parseInt(page, 10) || 1;
+    const limitNum = parseInt(limit, 10) || 8;
+
+    const formatBahiaDate = (dateObj) => {
+      return new Intl.DateTimeFormat('pt-BR', {
+        timeZone: 'America/Bahia',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      }).format(dateObj).split('/').reverse().join('-');
+    };
+
+    const todayBahiaStr = formatBahiaDate(new Date());
+
+    const tasksRaw = await prisma.scheduledTask.findMany({
+      where: {
+        tenantId,
+        date: {
+          lt: todayBahiaStr
+        },
+        status: {
+          notIn: ['EXECUTADA', 'CANCELADA', 'REPROGRAMADA']
+        },
+        point: {
+          isDeleted: false,
+          isActive: true,
+          equipment: {
+            isDeleted: false,
+            isActive: true,
+            area: {
+              isDeleted: false,
+              isActive: true
+            }
+          }
+        }
+      },
+      include: {
+        point: {
+          include: {
+            equipment: {
+              include: {
+                area: true
+              }
+            }
+          }
+        }
+      }
+    });
+
+    // Apply operating days & holidays filters
+    const tasks = await filterHolidaysAndNonOperatingDays(tasksRaw, tenantId);
+
+    // Apply search filter
+    let filtered = tasks;
+    if (search) {
+      const query = search.trim().toLowerCase();
+      filtered = tasks.filter(task => {
+        const pointName = task.point?.name || '';
+        const equipName = task.point?.equipment?.name || '';
+        const areaName = task.point?.equipment?.area?.name || '';
+        const osNumber = task.osNumber || '';
+        const date = task.date || '';
+        return (
+          pointName.toLowerCase().includes(query) ||
+          equipName.toLowerCase().includes(query) ||
+          areaName.toLowerCase().includes(query) ||
+          osNumber.toLowerCase().includes(query) ||
+          date.includes(query)
+        );
+      });
+    }
+
+    // Sort by date ascending (oldest first)
+    filtered.sort((a, b) => a.date.localeCompare(b.date));
+
+    const totalItems = filtered.length;
+    const totalPages = Math.ceil(totalItems / limitNum) || 1;
+    const startIndex = (pageNum - 1) * limitNum;
+    const paginatedTasks = filtered.slice(startIndex, startIndex + limitNum);
+
+    const mappedTasks = paginatedTasks.map((task, idx) => {
+      const parts = todayBahiaStr.split('-');
+      const targetParts = task.date.split('-');
+      
+      const todayDate = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10), 12, 0, 0);
+      const taskDate = new Date(parseInt(targetParts[0], 10), parseInt(targetParts[1], 10) - 1, parseInt(targetParts[2], 10), 12, 0, 0);
+      const daysOverdue = Math.max(0, Math.floor((todayDate.getTime() - taskDate.getTime()) / (1000 * 60 * 60 * 24)));
+
+      return {
+        id: `${task.pointId}_${task.date}`,
+        pointId: task.pointId,
+        date: task.date,
+        status: 'overdue',
+        osNumber: task.osNumber || `OS-${10001 + idx + startIndex}`,
+        point: {
+          id: task.point.id,
+          name: task.point.name,
+          equipmentId: task.point.equipmentId,
+          lubricantId: task.point.lubricantId,
+          quantity: task.point.quantity,
+          quantityUnit: task.point.quantityUnit,
+          frequencyDays: task.point.frequencyDays,
+          serviceType: task.point.serviceType,
+          numPoints: task.point.numPoints,
+          duration: task.point.duration,
+          pointType: task.point.pointType,
+          startDate: task.point.startDate,
+          tempNormal: task.point.tempNormal,
+          tempLimit: task.point.tempLimit,
+          requiresDeenergization: task.point.requiresDeenergization,
+          operationState: task.point.operationState,
+          lubricationMethod: task.point.lubricationMethod,
+          lastPerformedAt: task.point.lastPerformedAt
+        },
+        equipmentName: task.point.equipment ? task.point.equipment.name : 'Equipamento não especificado',
+        areaName: (task.point.equipment && task.point.equipment.area) ? task.point.equipment.area.name : 'Área não mapeada',
+        daysOverdue
+      };
+    });
+
+    return {
+      data: mappedTasks,
+      totalItems,
+      totalPages,
+      currentPage: pageNum,
+      limit: limitNum
+    };
+  }
+}
+
+module.exports = new ExecutionService();
