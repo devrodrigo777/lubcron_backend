@@ -24,17 +24,17 @@ router.post('/lubricants/transactions', authHandler, checkPermission('lubricants
 router.get('/lubricants/sustainability-logs', authHandler, assetController.fetchSustainabilityLogs);
 
 // 3.5 Metadata Configuration (Manufacturers, MaterialTypes, LubricationSystems)
-router.get('/manufacturers', authHandler, assetController.fetchManufacturers);
-router.post('/manufacturers', authHandler, assetController.addManufacturer);
-router.delete('/manufacturers/:id', authHandler, assetController.deleteManufacturer);
+router.get('/manufacturers', authHandler, checkPermission('lubricants'), assetController.fetchManufacturers);
+router.post('/manufacturers', authHandler, checkPermission('lubricants'), assetController.addManufacturer);
+router.delete('/manufacturers/:id', authHandler, checkPermission('lubricants'), assetController.deleteManufacturer);
 
-router.get('/material-types', authHandler, assetController.fetchMaterialTypes);
-router.post('/material-types', authHandler, assetController.addMaterialType);
-router.delete('/material-types/:id', authHandler, assetController.deleteMaterialType);
+router.get('/material-types', authHandler, checkPermission('lubricants'), assetController.fetchMaterialTypes);
+router.post('/material-types', authHandler, checkPermission('lubricants'), assetController.addMaterialType);
+router.delete('/material-types/:id', authHandler, checkPermission('lubricants'), assetController.deleteMaterialType);
 
-router.get('/lubrication-systems', authHandler, assetController.fetchLubricationSystems);
-router.post('/lubrication-systems', authHandler, assetController.addLubricationSystem);
-router.delete('/lubrication-systems/:id', authHandler, assetController.deleteLubricationSystem);
+router.get('/lubrication-systems', authHandler, checkPermission('lubricants'), assetController.fetchLubricationSystems);
+router.post('/lubrication-systems', authHandler, checkPermission('lubricants'), assetController.addLubricationSystem);
+router.delete('/lubrication-systems/:id', authHandler, checkPermission('lubricants'), assetController.deleteLubricationSystem);
 
 router.get('/service-types', authHandler, assetController.fetchServiceTypes);
 router.post('/service-types', authHandler, assetController.addServiceType);
@@ -50,9 +50,9 @@ router.post('/alerts', authHandler, checkPermission('alerts'), assetController.a
 router.put('/alerts/:id', authHandler, checkPermission('alerts'), assetController.updateAlert);
 router.delete('/alerts/:id', authHandler, checkPermission('alerts'), assetController.deleteAlert);
 router.get('/notifications', authHandler, checkPermission('alerts'), assetController.fetchNotifications);
-router.post('/notifications', authHandler, assetController.addNotification);
+router.post('/notifications', authHandler, checkPermission('alerts'), assetController.addNotification);
 router.post('/notifications/mark-read', authHandler, checkPermission('alerts'), assetController.markAllNotificationsRead);
-router.post('/notifications/clear', authHandler, assetController.clearNotifications);
+router.post('/notifications/clear', authHandler, checkPermission('alerts'), assetController.clearNotifications);
 router.get('/push/vapid-public-key', authHandler, assetController.getVapidPublicKey);
 router.post('/push/subscribe', authHandler, assetController.subscribePush);
 router.get('/push/status', authHandler, assetController.getPushStatus);

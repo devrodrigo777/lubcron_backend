@@ -64,7 +64,7 @@ class AuthService {
       const tenantName = (user.tenant?.name || '').trim().toLowerCase();
 
       // Check if the provided companyId matches the tenant's companyId (slug) OR the tenant's name
-      if (tenantCompanyId !== cleanCompanyId && !tenantName.includes(cleanCompanyId)) {
+      if (tenantCompanyId !== cleanCompanyId) {
         throw new Error('A empresa informada não coincide com as credenciais do usuário.');
       }
     }

@@ -1,7 +1,8 @@
 const jwt = require('jsonwebtoken');
 const sessionStore = require('../utils/sessionStore');
 
-const JWT_SECRET = process.env.JWT_SECRET || 'lubcron_ultra_secure_secret_key_9955';
+if (!process.env.JWT_SECRET) throw new Error('JWT_SECRET obrigatório');
+const JWT_SECRET = process.env.JWT_SECRET; // || 'lubcron_ultra_secure_secret_key_9955';
 
 /**
  * Robust JWT Validation and Tenant Isolation middleware.
