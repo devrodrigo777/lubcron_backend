@@ -20,6 +20,12 @@ class SetupController {
    * Safe seed database execution tool.
    */
   async runDatabaseSeed(req, res, next) {
+
+    // Only ADMIN user role allowed
+    if (req.user?.role !== 'ADMIN') {
+      return res.status(403).json({ success: false, message: 'Acesso negado.' });
+    }
+
     try {
       const results = await databaseSetupService.seedInitialTenantAndAssetTree();
       res.status(200).json({
@@ -36,6 +42,12 @@ class SetupController {
    * Complete database clean resets (safe testing support).
    */
   async resetDatabase(req, res, next) {
+
+    // Only ADMIN user role allowed
+    if (req.user?.role !== 'ADMIN') {
+      return res.status(403).json({ success: false, message: 'Acesso negado.' });
+    }
+
     try {
       const results = await databaseSetupService.cleanDatabaseSchema();
       res.status(200).json({

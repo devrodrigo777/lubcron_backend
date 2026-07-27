@@ -253,6 +253,8 @@ class ExecutionController {
   async queryTelemetry(req, res, next) {
     try {
       const { pointId } = req.params;
+      const { tenantId } = req.user;
+
       if (!pointId) {
         return res.status(400).json({
           success: false,
@@ -260,7 +262,7 @@ class ExecutionController {
         });
       }
 
-      const telemetryLogs = await executionService.queryIoTTelemetry(pointId);
+      const telemetryLogs = await executionService.queryIoTTelemetry(pointId, tenantId);
       res.status(200).json({
         success: true,
         connection: 'PG Native Pool',

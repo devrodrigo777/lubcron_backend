@@ -186,6 +186,11 @@ class CompanyService {
       throw new Error(`O email ${cleanedEmail} já está associado a outro usuário no software.`);
     }
 
+    // role SUPER not allowed to be created:
+    if (role === 'SUPER') {
+      throw new Error(`Acesso negado para esse tipo de cadastro.`);
+    }
+
     const hashedPassword = await bcrypt.hash(password, 10);
 
     const newUser = await prisma.user.create({

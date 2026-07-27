@@ -41,7 +41,9 @@ class AssetController {
   async addEquipment(req, res, next) {
     try {
       const { name, tag, areaId, parentId } = req.body;
+      const { tenantId } = req.user;
       const targetParentId = parentId || areaId;
+
 
       if (!name || !targetParentId) {
         return res.status(400).json({
@@ -50,7 +52,7 @@ class AssetController {
         });
       }
 
-      const equipment = await assetService.createEquipment(targetParentId, name, tag);
+      const equipment = await assetService.createEquipment(targetParentId, name, tag, false, tenantId);
       invalidateAssetCache(req.user.tenantId);
       res.status(201).json({
         success: true,
@@ -241,7 +243,7 @@ class AssetController {
   async changeArea(req, res, next) {
     try {
       const { id } = req.params;
-      const area = await assetService.updateArea(id, req.body);
+      const area = await assetService.updateArea(id, req.body, req.user.tenantId);
       invalidateAssetCache(req.user.tenantId);
       res.status(200).json({
         success: true,
@@ -270,7 +272,7 @@ class AssetController {
   async changeEquipment(req, res, next) {
     try {
       const { id } = req.params;
-      const equipment = await assetService.updateEquipment(id, req.body);
+      const equipment = await assetService.updateEquipment(id, req.body, req.user.tenantId);
       invalidateAssetCache(req.user.tenantId);
       res.status(200).json({
         success: true,
@@ -299,7 +301,7 @@ class AssetController {
   async changePoint(req, res, next) {
     try {
       const { id } = req.params;
-      const point = await assetService.updatePoint(id, req.body);
+      const point = await assetService.updatePoint(id, req.body, req.user.tenantId);
       invalidateAssetCache(req.user.tenantId);
       res.status(200).json({
         success: true,
@@ -398,7 +400,7 @@ class AssetController {
   async deleteLubricant(req, res, next) {
     try {
       const { id } = req.params;
-      await assetService.deleteLubricant(id);
+      await assetService.deleteLubricant(id, req.user.tenantId);
       cache.del(`${req.user.tenantId}:assets:lubricants`);
       res.status(200).json({
         success: true,
@@ -495,7 +497,7 @@ class AssetController {
   async deleteAlert(req, res, next) {
     try {
       const { id } = req.params;
-      await assetService.deleteAlert(id);
+      await assetService.deleteAlert(id, req.user.tenantId);
       res.status(200).json({
         success: true,
         message: 'Alerta excluído!'
@@ -573,9 +575,9 @@ class AssetController {
 
   async addNotification(req, res, next) {
     try {
-      const { tenantId, title, message, type, targetAudience, userIds } = req.body;
+      const { title, message, type, targetAudience, userIds } = req.body;
       const notificationService = require('../services/notificationService');
-      const targetTenant = tenantId || req.user.tenantId;
+      const targetTenant = req.user.tenantId;
       const notification = await notificationService.createNotification({
         tenantId: targetTenant,
         title,
@@ -1269,7 +1271,7 @@ class AssetController {
           });
 
           if (!equipment) {
-            equipment = await assetService.createEquipment(parentId || areaId, itemName, item.TAG || null, true);
+            equipment = await assetService.createEquipment(parentId || areaId, itemName, item.TAG || null, true, tenantId);
             equipmentsAdded++;
           }
 
@@ -1307,7 +1309,7 @@ class AssetController {
             where: { name: generalEquipName, areaId: area.id, parentId: null, tenantId, isDeleted: false }
           });
           if (!generalEquip) {
-            generalEquip = await assetService.createEquipment(area.id, generalEquipName, null, true);
+            generalEquip = await assetService.createEquipment(area.id, generalEquipName, null, true, tenantId);
             equipmentsAdded++;
           }
           await processActivities(areaData.ATIVIDADES, generalEquip.id);

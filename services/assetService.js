@@ -60,11 +60,11 @@ class AssetService {
   /**
    * Safe equipment creation, supporting nested sub-equipment of arbitrary depth.
    */
-  async createEquipment(parentOrAreaId, name, tag, skipNotification = false) {
+  async createEquipment(parentOrAreaId, name, tag, skipNotification = false, tenantId = null) {
     let parentEquipment = null;
     if (parentOrAreaId) {
       parentEquipment = await prisma.equipment.findUnique({
-        where: { id: parentOrAreaId }
+        where: { id: parentOrAreaId, tenantId }
       });
     }
 
@@ -83,7 +83,7 @@ class AssetService {
     } else {
       // Otherwise, assume it is a top-level equipment under an Area
       const area = await prisma.area.findUnique({
-        where: { id: parentOrAreaId }
+        where: { id: parentOrAreaId, tenantId }
       });
       
       if (!area) {
@@ -422,8 +422,8 @@ class AssetService {
     return lubricant;
   }
 
-  async deleteLubricant(id) {
-    const original = await prisma.lubricant.findUnique({ where: { id } });
+  async deleteLubricant(id, tenantId) {
+    const original = await prisma.lubricant.findUnique({ where: { id, tenantId } });
     if (!original) return null;
 
     const updated = await prisma.lubricant.update({
@@ -596,7 +596,7 @@ class AssetService {
 
   async updateAlert(id, tenantId, data) {
     const existing = await prisma.equipmentAlert.findUnique({
-      where: { id }
+      where: { id, tenantId }
     });
 
     if (!existing) {
@@ -631,17 +631,17 @@ class AssetService {
     return updatedAlert;
   }
 
-  async deleteAlert(id) {
+  async deleteAlert(id, tenantId) {
     return await prisma.equipmentAlert.delete({
-      where: { id }
+      where: { id, tenantId }
     });
   }
 
   // Areas Update & Delete
-  async updateArea(id, data) {
+  async updateArea(id, data, tenantId) {
     const original = await prisma.area.findUnique({ where: { id } });
     const area = await prisma.area.update({
-      where: { id },
+      where: { id, tenantId },
       data: {
         name: data.name,
         orderIndex: data.orderIndex !== undefined ? parseInt(data.orderIndex, 10) : undefined,
@@ -701,10 +701,10 @@ class AssetService {
   }
 
   // Equipments Update & Delete
-  async updateEquipment(id, data) {
+  async updateEquipment(id, data, tenantId) {
     const original = await prisma.equipment.findUnique({ where: { id } });
     const equipment = await prisma.equipment.update({
-      where: { id },
+      where: { id, tenantId },
       data: {
         name: data.name,
         tag: data.tag,
@@ -755,11 +755,12 @@ class AssetService {
   }
 
   // Points Update & Delete
-  async updatePoint(id, data) {
+  async updatePoint(id, data, tenantId) {
     let resolvedLubeId = data.lubricantId;
     if (resolvedLubeId) {
       const existingLube = await prisma.lubricant.findFirst({
         where: {
+          tenantId,
           OR: [
             { id: resolvedLubeId },
             { name: resolvedLubeId }

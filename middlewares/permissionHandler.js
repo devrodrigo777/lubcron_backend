@@ -19,9 +19,10 @@ function checkPermission(permissionId) {
     }
 
     // 2. ADMIN level has default bypass if permissions are completely empty
-    if (req.user.role === 'ADMIN' && (!req.user.permissions || req.user.permissions.trim() === '')) {
-      return next();
-    }
+    // CHANGED: ADMIN no longer has global permission bypass
+    // if (req.user.role === 'ADMIN' && (!req.user.permissions || req.user.permissions.trim() === '')) {
+    //   return next();
+    // }
 
     // 3. Split and seek permission matches
     const permissions = req.user.permissions 

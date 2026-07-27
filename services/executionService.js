@@ -67,7 +67,7 @@ class ExecutionService {
     return await prisma.$transaction(async (tx) => {
       // Fetch point and lubricant details inside the transaction first to capture current prices
       const point = await tx.lubricationPoint.findUnique({
-        where: { id: pointId },
+        where: { id: pointId, tenantId },
         include: {
           lubricant: true,
           equipment: {
@@ -77,6 +77,11 @@ class ExecutionService {
           }
         }
       });
+
+      // Ensure point exists and is owned by the current tenant
+      if (!point || point.tenantId !== tenantId) {
+        throw new Error('Ponto de lubrificação não encontrado.');
+      }
 
       const matchedLubePrice = point?.lubricant?.pricePerUnit || 0.0;
       const qtyVal = parseFloat(quantity) || point?.quantity || 0.0;
@@ -112,7 +117,7 @@ class ExecutionService {
       // 2. If successfully performed, update the last performed date on the LubricationPoint
       if (status === 'EXECUTED') {
         await tx.lubricationPoint.update({
-          where: { id: pointId },
+          where: { id: pointId, tenantId },
           data: {
             lastPerformedAt: new Date()
           }
@@ -124,7 +129,7 @@ class ExecutionService {
           // Decrement stock if trackStock is active
           if (point.lubricant.trackStock) {
             await tx.lubricant.update({
-              where: { id: point.lubricantId },
+              where: { id: point.lubricantId, tenantId },
               data: {
                 currentStock: {
                   decrement: qtyVal
@@ -173,7 +178,7 @@ class ExecutionService {
       // Generate notification for administrators atomic with the transaction
       try {
         const ptDetails = await tx.lubricationPoint.findUnique({
-          where: { id: pointId },
+          where: { id: pointId, tenantId },
           include: { equipment: true }
         });
         const ptName = ptDetails ? ptDetails.name : 'Ponto';
@@ -210,14 +215,14 @@ class ExecutionService {
         const dateToUse = scheduledDate || formatBahiaDate(new Date());
 
         const existingSched = await tx.scheduledTask.findFirst({
-          where: { pointId, date: dateToUse }
+          where: { pointId, date: dateToUse, tenantId }
         });
 
         const mappedStatus = status === 'EXECUTED' ? 'EXECUTADA' : 'PENDENTE';
 
         if (existingSched) {
           await tx.scheduledTask.update({
-            where: { id: existingSched.id },
+            where: { id: existingSched.id, tenantId },
             data: { status: mappedStatus }
           });
         } else {
@@ -510,10 +515,11 @@ class ExecutionService {
   /**
    * Fast IoT Query using Prisma ORM for maximized speed and execution logs.
    */
-  async queryIoTTelemetry(pointId) {
+  async queryIoTTelemetry(pointId, tenantId) {
     return await prisma.execution.findMany({
       where: {
-        pointId: pointId
+        pointId: pointId,
+        tenantId
       },
       select: {
         id: true,
