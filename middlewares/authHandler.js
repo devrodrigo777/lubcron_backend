@@ -1,32 +1,32 @@
 const jwt = require('jsonwebtoken');
 const sessionStore = require('../utils/sessionStore');
+const { prisma } = require('../config/db');
 
 if (!process.env.JWT_SECRET) throw new Error('JWT_SECRET obrigatório');
 const JWT_SECRET = process.env.JWT_SECRET; // || 'lubcron_ultra_secure_secret_key_9955';
 
 /**
- * Robust JWT Validation and Tenant Isolation middleware.
- * Incorporates backend-managed sliding session expiration.
+ * Robust JWT Validation, Real-Time Permission/Role Revalidation and Tenant Isolation middleware.
+ * Incorporates backend-managed sliding session expiration and live DB permissions revalidation.
  */
 async function authHandler(req, res, next) {
+  let token = null;
+
   const authHeader = req.headers.authorization;
-
-  if (!authHeader) {
-    return res.status(401).json({
-      success: false,
-      message: 'Token de autenticação ausente ou não fornecido no cabeçalho.'
-    });
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    token = authHeader.split(' ')[1];
+  } else if (req.query && req.query.token) {
+    token = req.query.token;
+  } else if (req.cookies && req.cookies.token) {
+    token = req.cookies.token;
   }
 
-  const parts = authHeader.split(' ');
-  if (parts.length !== 2 || parts[0] !== 'Bearer') {
+  if (!token) {
     return res.status(401).json({
       success: false,
-      message: 'Formato do token de autenticação é inválido. Use: Bearer <TOKEN>'
+      message: 'Token de autenticação ausente ou não fornecido.'
     });
   }
-
-  const token = parts[1];
 
   try {
     // Cryptographically verify the token structure and secure signature
@@ -44,15 +44,38 @@ async function authHandler(req, res, next) {
       });
     }
 
-    // Attach user payload to the request for controller consumption
+    // Live Revalidation: Fetch current user record, role and permissions directly from DB
+    const dbUser = await prisma.user.findUnique({
+      where: { id: decoded.id },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        role: true,
+        permissions: true,
+        tenantId: true,
+        tenant: {
+          select: { name: true }
+        }
+      }
+    });
+
+    if (!dbUser) {
+      return res.status(401).json({
+        success: false,
+        message: 'Usuário não encontrado ou permissões revogadas.'
+      });
+    }
+
+    // Attach freshly validated user payload to request
     req.user = {
-      id: decoded.id,
-      email: decoded.email,
-      name: decoded.name,
-      role: decoded.role,
-      permissions: decoded.permissions || '',
-      tenantId: decoded.tenantId,
-      tenantName: decoded.tenantName,
+      id: dbUser.id,
+      email: dbUser.email || decoded.email,
+      name: dbUser.name || decoded.name,
+      role: dbUser.role, // Live role from DB
+      permissions: dbUser.permissions || '', // Live permissions from DB
+      tenantId: dbUser.tenantId,
+      tenantName: dbUser.tenant ? dbUser.tenant.name : (decoded.tenantName || dbUser.tenantId),
       token: token // Attach original token for explicit logout or renew calls
     };
 

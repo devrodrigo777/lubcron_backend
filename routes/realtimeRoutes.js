@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
-const { rawPool } = require('../config/db');
+const jwt = require('jsonwebtoken');
+const { rawPool, prisma } = require('../config/db');
 
 // Keep track of connected clients
 global.activeSseClients = global.activeSseClients || [];
@@ -149,13 +150,24 @@ async function startPgListener() {
     pgListenerClient.on('notification', (msg) => {
       console.log('[PG Notification] Recebido:', msg.payload);
       
-      // Send the event to all active SSE clients
+      let parsedPayload = null;
+      try {
+        parsedPayload = JSON.parse(msg.payload);
+      } catch (e) {
+        console.error('[PG Notification Error] Falha ao interpretar JSON do evento:', e);
+      }
+
+      const eventTenantId = parsedPayload ? parsedPayload.tenantId : null;
+
+      // Filter events: send ONLY to connected clients belonging to matching tenantId or SUPER
       const activeClients = global.activeSseClients || [];
       activeClients.forEach(client => {
-        try {
-          client.res.write(`data: ${msg.payload}\n\n`);
-        } catch (e) {
-          console.error('[SSE Send Error] Falha ao enviar para o cliente:', e);
+        if (!eventTenantId || client.tenantId === eventTenantId || client.role === 'SUPER') {
+          try {
+            client.res.write(`data: ${msg.payload}\n\n`);
+          } catch (e) {
+            console.error('[SSE Send Error] Falha ao enviar para o cliente:', e);
+          }
         }
       });
     });
@@ -175,9 +187,54 @@ async function startPgListener() {
 // Start PostgreSQL listening loop
 startPgListener();
 
-// SSE Route
+// SSE Route - Protected with JWT Authentication & Tenant Scope
 router.get('/stream', async (req, res) => {
-  const { userId, deviceId, userAgent } = req.query;
+  let token = req.query.token;
+  if (!token && req.headers.authorization && req.headers.authorization.startsWith('Bearer ')) {
+    token = req.headers.authorization.split(' ')[1];
+  } else if (!token && req.cookies && req.cookies.token) {
+    token = req.cookies.token;
+  }
+
+  if (!token) {
+    return res.status(401).json({
+      success: false,
+      message: 'Autenticação JWT necessária para conectar ao canal real-time SSE.'
+    });
+  }
+
+  let decoded = null;
+  try {
+    decoded = jwt.verify(token, process.env.JWT_SECRET);
+  } catch (jwtErr) {
+    return res.status(401).json({
+      success: false,
+      message: 'Token de autenticação SSE inválido ou expirado.'
+    });
+  }
+
+  // Live DB revalidation for SSE connection
+  let dbUser = null;
+  try {
+    dbUser = await prisma.user.findUnique({
+      where: { id: decoded.id },
+      select: { id: true, role: true, tenantId: true }
+    });
+  } catch (dbErr) {
+    console.error('[SSE DB Auth Error]', dbErr);
+  }
+
+  if (!dbUser) {
+    return res.status(401).json({
+      success: false,
+      message: 'Usuário não encontrado ou sem permissão de acesso.'
+    });
+  }
+
+  const { deviceId, userAgent } = req.query;
+  const verifiedUserId = dbUser.id;
+  const verifiedTenantId = dbUser.tenantId;
+  const verifiedRole = dbUser.role;
 
   // Setup SSE headers
   res.writeHead(200, {
@@ -190,11 +247,13 @@ router.get('/stream', async (req, res) => {
   // Send an initial handshake keep-alive comment
   res.write(': handshake ok\n\n');
 
-  // Add the client to list
+  // Add the client to list with tenant and user verification
   const clientId = Date.now();
   const clientObj = {
     id: clientId,
-    userId: userId || null,
+    userId: verifiedUserId,
+    tenantId: verifiedTenantId,
+    role: verifiedRole,
     deviceId: deviceId || null,
     userAgent: userAgent || req.headers['user-agent'] || 'Browser',
     res
@@ -202,17 +261,17 @@ router.get('/stream', async (req, res) => {
 
   global.activeSseClients.push(clientObj);
 
-  console.log(`[SSE Client Connect] Novo cliente conectado (ID: ${clientId}, User: ${userId}, Device: ${deviceId}). Total: ${global.activeSseClients.length}`);
+  console.log(`[SSE Client Connect] Cliente conectado e validado (ID: ${clientId}, Tenant: ${verifiedTenantId}, User: ${verifiedUserId}, Device: ${deviceId}). Total: ${global.activeSseClients.length}`);
 
   // Enforce Single-Device Session Constraint
-  if (userId && deviceId) {
-    const otherClients = global.activeSseClients.filter(c => c.userId === userId && c.deviceId !== deviceId);
+  if (verifiedUserId && deviceId) {
+    const otherClients = global.activeSseClients.filter(c => c.userId === verifiedUserId && c.deviceId !== deviceId);
     
     if (otherClients.length > 0) {
-      console.log(`[Single Device Constraint] Forçando logout de ${otherClients.length} outros dispositivos para o usuário ${userId}`);
+      console.log(`[Single Device Constraint] Forçando logout de ${otherClients.length} outros dispositivos para o usuário ${verifiedUserId}`);
       otherClients.forEach(c => {
         try {
-          c.res.write(`data: ${JSON.stringify({ type: 'FORCE_LOGOUT', userId, reason: 'logged_in_elsewhere' })}\n\n`);
+          c.res.write(`data: ${JSON.stringify({ type: 'FORCE_LOGOUT', userId: verifiedUserId, reason: 'logged_in_elsewhere' })}\n\n`);
         } catch (err) {
           console.error('[SSE Send Error] Falha ao enviar FORCE_LOGOUT:', err);
         }
@@ -221,13 +280,6 @@ router.get('/stream', async (req, res) => {
 
     // Sync database PushSubscription record for this device
     try {
-      const { prisma } = require('../config/db');
-      
-      const userRecord = await prisma.user.findUnique({
-        where: { id: userId },
-        select: { tenantId: true }
-      });
-      const tenantId = userRecord ? userRecord.tenantId : null;
       const endpoint = `sse-only-${deviceId}`;
 
       const existingSub = await prisma.pushSubscription.findFirst({
@@ -241,8 +293,8 @@ router.get('/stream', async (req, res) => {
         await prisma.pushSubscription.update({
           where: { id: existingSub.id },
           data: {
-            userId,
-            tenantId,
+            userId: verifiedUserId,
+            tenantId: verifiedTenantId,
             userAgent: userAgent || req.headers['user-agent'] || 'Browser',
             ipAddress: clientIp,
             lastActive: new Date()
@@ -253,8 +305,8 @@ router.get('/stream', async (req, res) => {
           data: {
             endpoint,
             keys: '{}',
-            userId,
-            tenantId,
+            userId: verifiedUserId,
+            tenantId: verifiedTenantId,
             userAgent: userAgent || req.headers['user-agent'] || 'Browser',
             deviceId,
             ipAddress: clientIp,
