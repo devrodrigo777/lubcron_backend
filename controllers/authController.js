@@ -16,6 +16,15 @@ class AuthController {
 
       const session = await authService.loginTechnician(email, password, companyId);
 
+      // Set secure httpOnly cookie with JWT token
+      const isProduction = process.env.NODE_ENV === 'production';
+      res.cookie('token', session.token, {
+        httpOnly: true,
+        secure: isProduction,
+        sameSite: 'lax',
+        maxAge: 24 * 60 * 60 * 1000 // 24 hours
+      });
+
       // Log access
       try {
         const ip = req.headers['x-forwarded-for'] || req.ip || req.socket.remoteAddress || '127.0.0.1';
@@ -194,6 +203,32 @@ class AuthController {
   }
 
   /**
+   * Logs out user, invalidates session in DB and clears httpOnly cookie.
+   */
+  async logout(req, res, next) {
+    try {
+      if (req.user && req.user.token) {
+        const sessionStore = require('../utils/sessionStore');
+        await sessionStore.removeSession(req.user.token);
+      }
+
+      const isProduction = process.env.NODE_ENV === 'production';
+      res.clearCookie('token', {
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: isProduction
+      });
+
+      res.status(200).json({
+        success: true,
+        message: 'Logout realizado com sucesso!'
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  /**
    * Manually renews/extends active session.
    */
   async refreshSession(req, res, next) {
@@ -208,6 +243,14 @@ class AuthController {
       if (!renewed) {
         return res.status(401).json({ success: false, message: 'Sessão não localizada para renovação.' });
       }
+
+      const isProduction = process.env.NODE_ENV === 'production';
+      res.cookie('token', req.user.token, {
+        httpOnly: true,
+        secure: isProduction,
+        sameSite: 'lax',
+        maxAge: 24 * 60 * 60 * 1000
+      });
 
       res.status(200).json({
         success: true,

@@ -555,6 +555,15 @@ model SystemSettings {
   @@map("system_settings")
 }
 
+model RevokedToken {
+  token     String    @id
+  revokedAt DateTime  @default(now())
+  expiresAt DateTime?
+
+  @@map("revoked_tokens")
+}
+
+
 
 
 

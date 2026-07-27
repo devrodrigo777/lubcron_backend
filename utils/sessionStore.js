@@ -1,7 +1,52 @@
 const { prisma } = require('../config/db');
 
-// Initialize in-memory active sessions map
+// Initialize in-memory active sessions map & revoked tokens blacklist
 global.activeSessions = global.activeSessions || new Map();
+global.revokedTokensSet = global.revokedTokensSet || new Set();
+
+let isRevokedListLoaded = false;
+
+/**
+ * Preloads revoked tokens list from database into memory for ultra-fast validation.
+ */
+async function loadRevokedTokens() {
+  if (isRevokedListLoaded) return;
+  try {
+    const revoked = await prisma.revokedToken.findMany({ select: { token: true } });
+    if (revoked && revoked.length > 0) {
+      revoked.forEach(r => global.revokedTokensSet.add(r.token));
+    }
+    isRevokedListLoaded = true;
+  } catch (e) {
+    console.error('[SessionStore] Erro ao carregar lista de tokens revogados do banco:', e.message);
+  }
+}
+
+/**
+ * Checks if a token is in the blacklist set or persistent table.
+ */
+async function isTokenRevoked(token) {
+  if (!token) return true;
+  if (!isRevokedListLoaded) {
+    await loadRevokedTokens();
+  }
+  if (global.revokedTokensSet.has(token)) {
+    return true;
+  }
+  try {
+    const existing = await prisma.revokedToken.findUnique({
+      where: { token },
+      select: { token: true }
+    });
+    if (existing) {
+      global.revokedTokensSet.add(token);
+      return true;
+    }
+  } catch (e) {
+    console.error('[SessionStore] Erro ao consultar revogação de token no banco:', e.message);
+  }
+  return false;
+}
 
 /**
  * Reads a user's session timeout setting from the PostgreSQL database using Prisma.
@@ -48,10 +93,14 @@ async function setSessionTimeout(userId, timeoutMinutes) {
 }
 
 /**
- * Verifies if the session associated with the token is valid, handles sliding expiration.
+ * Verifies if the session associated with the token is valid, handles sliding expiration and revoked token blacklist.
  * Does not renew the sliding expiration lastActive timestamp if it is an automated heartbeat.
  */
 async function verifySession(token, decoded, isHeartbeat = false) {
+  if (await isTokenRevoked(token)) {
+    return { valid: false, message: 'Esta sessão ou token foi revogado. Por favor, faça login novamente.' };
+  }
+
   const now = Date.now();
   let session = global.activeSessions.get(token);
 
@@ -72,7 +121,7 @@ async function verifySession(token, decoded, isHeartbeat = false) {
   const timeoutMs = session.sessionTimeoutMinutes * 60 * 1000;
 
   if (elapsedMs >= timeoutMs) {
-    global.activeSessions.delete(token);
+    await removeSession(token);
     return { valid: false, message: 'Sua sessão expirou por inatividade. Por favor, faça login novamente.' };
   }
 
@@ -96,10 +145,21 @@ function renewSession(token) {
 }
 
 /**
- * Removes a session upon logout.
+ * Removes and revokes a session upon logout or expiration, persisting the revoked token to PostgreSQL using Prisma.
  */
-function removeSession(token) {
-  return global.activeSessions.delete(token);
+async function removeSession(token) {
+  if (!token) return;
+  global.activeSessions.delete(token);
+  global.revokedTokensSet.add(token);
+  try {
+    await prisma.revokedToken.upsert({
+      where: { token },
+      update: {},
+      create: { token, revokedAt: new Date() }
+    });
+  } catch (e) {
+    console.error('[SessionStore] Erro ao salvar token revogado no banco:', e.message);
+  }
 }
 
 module.exports = {
@@ -107,5 +167,6 @@ module.exports = {
   setSessionTimeout,
   verifySession,
   renewSession,
-  removeSession
+  removeSession,
+  isTokenRevoked
 };

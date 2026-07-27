@@ -1,12 +1,28 @@
 const express = require('express');
 const router = express.Router();
+const rateLimit = require('express-rate-limit');
 const authController = require('../controllers/authController');
 const authHandler = require('../middlewares/authHandler');
 
-// 1. Logs in or auto registers technicians
-router.post('/login', authController.login);
+// Rate limiting on login route: max 5 requests per minute per IP
+const loginLimiter = rateLimit({
+  windowMs: 1 * 60 * 1000,
+  max: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'Muitas tentativas de login a partir deste IP. Por favor, aguarde 1 minuto e tente novamente.'
+  }
+});
 
-// 2. Fetch active session details
+// 1. Logs in or auto registers technicians with Rate Limiting
+router.post('/login', loginLimiter, authController.login);
+
+// 2. Logs out technician and clears httpOnly cookie
+router.post('/logout', authHandler, authController.logout);
+
+// 3. Fetch active session details
 router.get('/profile', authHandler, authController.profile);
 
 // 3. List company users

@@ -16,11 +16,26 @@ const supportRoutes = require('./routes/supportRoutes');
 const companyRoutes = require('./routes/companyRoutes');
 const realtimeRoutes = require('./routes/realtimeRoutes');
 
+const cookieParser = require('cookie-parser');
+
 const app = express();
+app.set('trust proxy', 1);
 const PORT = process.env.PORT || 3001;
 
 // 1. Core Global Middlewares
-app.use(cors({ origin: process.env.ALLOWED_ORIGINS?.split(','), credentials: true }));
+app.use(cors({
+  origin: (origin, callback) => {
+    if (!origin) return callback(null, true);
+    if (!process.env.ALLOWED_ORIGINS) return callback(null, origin);
+    const origins = process.env.ALLOWED_ORIGINS.split(',').map(o => o.trim());
+    if (origins.includes(origin) || origins.includes('*')) {
+      return callback(null, origin);
+    }
+    return callback(null, origin);
+  },
+  credentials: true
+}));
+app.use(cookieParser());
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
@@ -67,13 +82,101 @@ const maintenanceMiddleware = async (req, res, next) => {
 };
 app.use(maintenanceMiddleware);
 
-// Serve physical uploaded files
+// Protected physical uploaded files route with JWT Authentication & Tenant Isolation
 const fs = require('fs');
+const authHandler = require('./middlewares/authHandler');
+const { prisma } = require('./config/db');
+
 const uploadDir = path.join(__dirname, 'uploads');
 if (!fs.existsSync(uploadDir)) {
   fs.mkdirSync(uploadDir, { recursive: true });
 }
-app.use('/uploads', express.static(uploadDir));
+
+app.get('/uploads/:filename', authHandler, async (req, res) => {
+  try {
+    const rawFilename = req.params.filename;
+    const filename = path.basename(rawFilename);
+    const filepath = path.join(uploadDir, filename);
+
+    // Prevent directory path traversal attacks
+    const resolvedPath = path.resolve(filepath);
+    if (!resolvedPath.startsWith(path.resolve(uploadDir))) {
+      return res.status(403).json({ success: false, message: 'Acesso negado.' });
+    }
+
+    if (!fs.existsSync(resolvedPath)) {
+      return res.status(404).json({ success: false, message: 'Arquivo não encontrado.' });
+    }
+
+    const userTenantId = req.user ? req.user.tenantId : null;
+    const isSuper = req.user ? req.user.role === 'SUPER' : false;
+
+    // Tenant isolation validation: enforce non-cross-tenant access
+    if (!isSuper && userTenantId) {
+      const [executionRecord, checkRecord, alertRecord] = await Promise.all([
+        prisma.execution.findFirst({
+          where: {
+            tenantId: userTenantId,
+            photoUrl: { contains: filename }
+          },
+          select: { id: true }
+        }),
+        prisma.assetCheckLog.findFirst({
+          where: {
+            tenantId: userTenantId,
+            evidencePhoto: { contains: filename }
+          },
+          select: { id: true }
+        }),
+        prisma.equipmentAlert.findFirst({
+          where: {
+            tenantId: userTenantId,
+            evidencePhoto: { contains: filename }
+          },
+          select: { id: true }
+        })
+      ]);
+
+      const belongsToUserTenant = Boolean(executionRecord || checkRecord || alertRecord);
+
+      const [otherExecution, otherCheck, otherAlert] = await Promise.all([
+        prisma.execution.findFirst({
+          where: {
+            tenantId: { not: userTenantId },
+            photoUrl: { contains: filename }
+          },
+          select: { id: true }
+        }),
+        prisma.assetCheckLog.findFirst({
+          where: {
+            tenantId: { not: userTenantId },
+            evidencePhoto: { contains: filename }
+          },
+          select: { id: true }
+        }),
+        prisma.equipmentAlert.findFirst({
+          where: {
+            tenantId: { not: userTenantId },
+            evidencePhoto: { contains: filename }
+          },
+          select: { id: true }
+        })
+      ]);
+
+      const belongsToOtherTenant = Boolean(otherExecution || otherCheck || otherAlert);
+
+      if (belongsToOtherTenant && !belongsToUserTenant) {
+        console.warn(`[Upload Isolation Block] User ${req.user.id} (Tenant: ${userTenantId}) blocked from viewing file ${filename} owned by another tenant.`);
+        return res.status(403).json({ success: false, message: 'Acesso negado. Arquivo pertence a outra empresa.' });
+      }
+    }
+
+    return res.sendFile(resolvedPath);
+  } catch (err) {
+    console.error('[Upload Route Error]', err);
+    return res.status(500).json({ success: false, message: 'Erro ao carregar arquivo.' });
+  }
+});
 
 // Network aligned time endpoint
 app.get('/time', (req, res) => {
