@@ -111,6 +111,11 @@ prisma.$use(async (params, next) => {
       const notificationService = require('../services/notificationService');
       const notif = result;
       
+      // Do not send web push notifications for asset or lubricant changes
+      if (notif && ['ASSETS', 'LUBRICANTS'].includes(notif.type)) {
+        return result;
+      }
+
       if (notif.userId) {
         notificationService.sendPushNotification(notif.title, notif.message, {
           tenantId: notif.tenantId,

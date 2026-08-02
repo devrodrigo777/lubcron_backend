@@ -42,18 +42,6 @@ class AssetService {
       }
     });
 
-    if (!skipNotification) {
-      // Simple notification dispatch
-      await prisma.notification.create({
-        data: {
-          tenantId,
-          title: 'Nova Área Operacional',
-          message: `A área operacional "${name}" foi adicionada com sucesso à hierarquia de ativos.`,
-          type: 'ASSETS'
-        }
-      }).catch(err => console.error('Erro ao gerar notificação de área:', err));
-    }
-
     return area;
   }
 
@@ -102,15 +90,7 @@ class AssetService {
     }
 
     if (!skipNotification) {
-      // Simple notification dispatch
-      await prisma.notification.create({
-        data: {
-          tenantId: createdEq.tenantId,
-          title: 'Novo Ativo Cadastrado',
-          message: `O equipamento "${name}" ${tag ? `(TAG: ${tag})` : ''} foi registrado na árvore de ativos.`,
-          type: 'ASSETS'
-        }
-      }).catch(err => console.error('Erro ao gerar notificação de equipamento:', err));
+      // Notification dispatch removed per business requirement
     }
 
     return createdEq;
@@ -207,15 +187,7 @@ class AssetService {
     }
 
     if (!skipNotification) {
-      // Simple notification dispatch
-      await prisma.notification.create({
-        data: {
-          tenantId: equipment.tenantId,
-          title: 'Ponto de Lubrificação Ativo',
-          message: `Adicionado novo ponto "${pointData.name}" para o equipamento "${equipment.name}".`,
-          type: 'ASSETS'
-        }
-      }).catch(err => console.error('Erro ao gerar notificação de ponto:', err));
+      // Notification dispatch removed per business requirement
     }
 
     return createdPt;
@@ -377,16 +349,6 @@ class AssetService {
       }
     });
 
-    // Simple notification dispatch
-    await prisma.notification.create({
-      data: {
-        tenantId,
-        title: 'Lubrificante Cadastrado',
-        message: `O produto "${lubricant.name}" (${lubricant.type === 'OIL' ? 'Óleo' : 'Graxa'}) do fabricante ${lubricant.manufacturer || 'Outros'} foi adicionado ao acervo.`,
-        type: 'LUBRICANTS'
-      }
-    }).catch(err => console.error('Erro ao gerar notificação de lubrificante:', err));
-
     return lubricant;
   }
 
@@ -408,17 +370,6 @@ class AssetService {
       }
     });
 
-    if (original) {
-      await prisma.notification.create({
-        data: {
-          tenantId: original.tenantId,
-          title: 'Lubrificante Atualizado',
-          message: `O lubrificante "${original.name}" teve suas configurações/estoques atualizados na plataforma.`,
-          type: 'LUBRICANTS'
-        }
-      }).catch(err => console.error('Erro ao gerar notificação de atualização de lubrificante:', err));
-    }
-
     return lubricant;
   }
 
@@ -430,15 +381,6 @@ class AssetService {
       where: { id },
       data: { isDeleted: true }
     });
-
-    await prisma.notification.create({
-      data: {
-        tenantId: original.tenantId,
-        title: 'Lubrificante Removido',
-        message: `O lubrificante "${original.name}" foi removido do catálogo de produtos ativos.`,
-        type: 'LUBRICANTS'
-      }
-    }).catch(err => console.error('Erro ao gerar notificação de remoção de lubrificante:', err));
 
     return updated;
   }
@@ -649,17 +591,6 @@ class AssetService {
       }
     });
 
-    if (original && data.name && original.name !== data.name) {
-      await prisma.notification.create({
-        data: {
-          tenantId: original.tenantId,
-          title: 'Área Atualizada',
-          message: `A área operacional "${original.name}" foi renomeada para "${data.name}".`,
-          type: 'ASSETS'
-        }
-      }).catch(err => console.error('Erro ao gerar notificação de área:', err));
-    }
-
     return area;
   }
 
@@ -688,15 +619,6 @@ class AssetService {
       data: { isDeleted: true }
     });
 
-    await prisma.notification.create({
-      data: {
-        tenantId: original.tenantId,
-        title: 'Área Removida',
-        message: `A área operacional "${original.name}" e seus equipamentos vinculados foram removidos do software por um administrador.`,
-        type: 'ASSETS'
-      }
-    }).catch(err => console.error('Erro ao gerar notificação de remoção de área:', err));
-
     return updated;
   }
 
@@ -712,17 +634,6 @@ class AssetService {
         isActive: data.isActive !== undefined ? !!data.isActive : undefined
       }
     });
-
-    if (original && data.name && original.name !== data.name) {
-      await prisma.notification.create({
-        data: {
-          tenantId: original.tenantId,
-          title: 'Ativo Atualizado',
-          message: `O equipamento "${original.name}" foi alterado de nome para "${data.name}" ${data.tag ? `(TAG: ${data.tag})` : ''}.`,
-          type: 'ASSETS'
-        }
-      }).catch(err => console.error('Erro ao gerar notificação de equipamento:', err));
-    }
 
     return equipment;
   }
@@ -741,15 +652,6 @@ class AssetService {
       where: { equipmentId: id },
       data: { isDeleted: true }
     });
-
-    await prisma.notification.create({
-      data: {
-        tenantId: original.tenantId,
-        title: 'Ativo Removido',
-        message: `O equipamento/ativo "${original.name}" ${original.tag ? `(TAG: ${original.tag})` : ''} e seus pontos de lubrificação foram removidos do software por um administrador.`,
-        type: 'ASSETS'
-      }
-    }).catch(err => console.error('Erro ao gerar notificação de remoção de ativo:', err));
 
     return updated;
   }
@@ -821,17 +723,6 @@ class AssetService {
       }
     });
 
-    if (original && data.name && original.name !== data.name) {
-      await prisma.notification.create({
-        data: {
-          tenantId: original.tenantId,
-          title: 'Ponto de Lubrificação Alterado',
-          message: `O ponto de lubrificação "${original.name}" teve seus parâmetros operacionais atualizados.`,
-          type: 'ASSETS'
-        }
-      }).catch(err => console.error('Erro ao gerar notificação de ponto atualizado:', err));
-    }
-
     return updatedPt;
   }
 
@@ -867,15 +758,6 @@ class AssetService {
       where: { id },
       data: { isDeleted: true }
     });
-
-    await prisma.notification.create({
-      data: {
-        tenantId: original.tenantId,
-        title: 'Ponto de Lubrificação Removido',
-        message: `O ponto de lubrificação "${original.name}" foi removido do software por um administrador.`,
-        type: 'ASSETS'
-      }
-    }).catch(err => console.error('Erro ao gerar notificação de remoção de ponto:', err));
 
     return updated;
   }
