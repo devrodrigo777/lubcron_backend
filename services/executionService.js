@@ -276,30 +276,57 @@ class ExecutionService {
       // 2. Sync physical ScheduledTask record
       try {
         const dateToUse = String(originalDueDate);
-        const existingSched = await tx.scheduledTask.findFirst({
-          where: { pointId, date: dateToUse }
-        });
+        const targetDate = newDueDate ? String(newDueDate) : null;
+        const isSameDate = dateToUse === targetDate;
 
-        const mappedStatus = actionType === 'CANCEL' ? 'CANCELADA' : 'REPROGRAMADA';
+        if (!isSameDate && dateToUse) {
+          const existingSched = await tx.scheduledTask.findFirst({
+            where: { pointId, date: dateToUse }
+          });
 
-        if (existingSched) {
-          await tx.scheduledTask.update({
-            where: { id: existingSched.id },
-            data: { 
-              status: mappedStatus,
-              reprogrammedTo: newDueDate ? String(newDueDate) : null
-            }
+          const mappedStatus = actionType === 'CANCEL' ? 'CANCELADA' : 'REPROGRAMADA';
+
+          if (existingSched) {
+            await tx.scheduledTask.update({
+              where: { id: existingSched.id },
+              data: { 
+                status: mappedStatus,
+                reprogrammedTo: targetDate
+              }
+            });
+          } else {
+            await tx.scheduledTask.create({
+              data: {
+                pointId,
+                date: dateToUse,
+                status: mappedStatus,
+                reprogrammedTo: targetDate,
+                tenantId
+              }
+            });
+          }
+        }
+
+        // Create or ensure PENDENTE for targetDate (extra maintenance or reprogrammed date)
+        if (actionType === 'REPROGRAM' && targetDate) {
+          const targetSched = await tx.scheduledTask.findFirst({
+            where: { pointId, date: targetDate }
           });
-        } else {
-          await tx.scheduledTask.create({
-            data: {
-              pointId,
-              date: dateToUse,
-              status: mappedStatus,
-              reprogrammedTo: newDueDate ? String(newDueDate) : null,
-              tenantId
-            }
-          });
+          if (targetSched) {
+            await tx.scheduledTask.update({
+              where: { id: targetSched.id },
+              data: { status: 'PENDENTE', reprogrammedTo: null }
+            });
+          } else {
+            await tx.scheduledTask.create({
+              data: {
+                pointId,
+                date: targetDate,
+                status: 'PENDENTE',
+                tenantId
+              }
+            });
+          }
         }
       } catch (err) {
         console.error('Erro ao sincronizar ScheduledTask em recordTaskAction:', err);
@@ -404,6 +431,28 @@ class ExecutionService {
     });
 
     return await filterHolidaysAndNonOperatingDays(tasks, tenantId);
+  }
+
+  async createScheduledTask(payload) {
+    const { pointId, date, status = 'PENDENTE', tenantId } = payload;
+    const existing = await prisma.scheduledTask.findFirst({
+      where: { pointId, date, tenantId }
+    });
+    if (existing) {
+      return await prisma.scheduledTask.update({
+        where: { id: existing.id },
+        data: { status, reprogrammedTo: null }
+      });
+    } else {
+      return await prisma.scheduledTask.create({
+        data: {
+          pointId,
+          date,
+          status,
+          tenantId
+        }
+      });
+    }
   }
 
   /**

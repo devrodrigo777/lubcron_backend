@@ -56,7 +56,7 @@ class CompanyService {
         data: { id: 'TROCA', name: 'Troca de \u00d3leo', tenantId: tenant.id }
       });
       await tx.serviceType.create({
-        data: { id: 'CHECAGEM', name: 'Checagem de \u00d3leo', tenantId: tenant.id }
+        data: { id: 'CHECAGEM', name: 'Inspe\u00e7\u00e3o de N\u00edvel', tenantId: tenant.id }
       });
       await tx.serviceType.create({
         data: { id: 'LIMPEZA', name: 'Limpeza', tenantId: tenant.id }

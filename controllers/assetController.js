@@ -1200,16 +1200,16 @@ class AssetController {
         for (const act of activities) {
           const actName = act.NOME || 'Atividade Sem Nome';
 
-          // Check if activity already exists under this equipment
+          const serviceType = await resolveServiceType(act.TIPO_ATIVIDADE);
+
+          // Check if activity with same name AND serviceType already exists under this equipment
           const existingPoint = await prisma.lubricationPoint.findFirst({
-            where: { name: actName, equipmentId: parentEquipmentId, tenantId, isDeleted: false }
+            where: { name: actName, serviceType, equipmentId: parentEquipmentId, tenantId, isDeleted: false }
           });
 
           if (existingPoint) {
             continue;
           }
-
-          const serviceType = await resolveServiceType(act.TIPO_ATIVIDADE);
           const operationState = await resolveOperationState(act.ESTADO_OPERACAO);
           const lubricantId = await resolveLubricant(act.LUBRIFICANTE);
           const lubricationMethod = await resolveMethod(act.METODO_LUB);

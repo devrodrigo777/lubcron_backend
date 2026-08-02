@@ -187,6 +187,32 @@ class ExecutionController {
     }
   }
 
+  async createScheduledTask(req, res, next) {
+    try {
+      const payload = {
+        pointId: req.body.pointId,
+        date: req.body.date,
+        status: req.body.status || 'PENDENTE',
+        tenantId: req.user.tenantId
+      };
+      if (!payload.pointId || !payload.date) {
+        return res.status(400).json({
+          success: false,
+          message: 'Parâmetros obrigatórios pointId e date ausentes na requisição.'
+        });
+      }
+      const task = await executionService.createScheduledTask(payload);
+      invalidateExecutionCache(payload.tenantId);
+      res.status(201).json({
+        success: true,
+        message: 'Tarefa agendada criada com sucesso com status PENDENTE!',
+        task
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
   /**
    * Retrieves log histories with full filter pagination support.
    */
