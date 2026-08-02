@@ -78,6 +78,7 @@ class AuthService {
         role: user.role,
         permissions: user.permissions || '',
         tenantId: user.tenantId,
+        companyId: user.tenant?.companyId || '',
         tenantName: user.tenant?.name || 'Lubcron Client'
       },
       JWT_SECRET,
@@ -93,6 +94,7 @@ class AuthService {
         role: user.role,
         permissions: user.permissions || '',
         tenantId: user.tenantId,
+        companyId: user.tenant?.companyId || '',
         tenantName: user.tenant?.name || 'Lubcron Client'
       }
     };

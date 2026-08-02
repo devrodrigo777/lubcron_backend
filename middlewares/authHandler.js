@@ -55,7 +55,7 @@ async function authHandler(req, res, next) {
         permissions: true,
         tenantId: true,
         tenant: {
-          select: { name: true }
+          select: { name: true, companyId: true }
         }
       }
     });
@@ -75,6 +75,7 @@ async function authHandler(req, res, next) {
       role: dbUser.role, // Live role from DB
       permissions: dbUser.permissions || '', // Live permissions from DB
       tenantId: dbUser.tenantId,
+      companyId: dbUser.tenant ? dbUser.tenant.companyId : (decoded.companyId || dbUser.tenantId),
       tenantName: dbUser.tenant ? dbUser.tenant.name : (decoded.tenantName || dbUser.tenantId),
       token: token // Attach original token for explicit logout or renew calls
     };

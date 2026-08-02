@@ -1,5 +1,7 @@
 const { prisma } = require('../config/db');
 const bcrypt = require('bcryptjs');
+const fs = require('fs');
+const path = require('path');
 
 class CompanyService {
   /**
@@ -20,6 +22,17 @@ class CompanyService {
 
     if (existingTenant) {
       throw new Error(`O ID de empresa (slug) "${cleanCompanyId}" já está cadastrado no software.`);
+    }
+
+    // Provision dedicated uploads directory for the company
+    try {
+      const companyUploadDir = path.join(__dirname, '../uploads', cleanCompanyId);
+      if (!fs.existsSync(companyUploadDir)) {
+        fs.mkdirSync(companyUploadDir, { recursive: true });
+        console.log(`[CompanyService] Created dedicated uploads folder: /uploads/${cleanCompanyId}`);
+      }
+    } catch (fsErr) {
+      console.error('[CompanyService] Error creating upload folder:', fsErr);
     }
 
     // 2. Create tenant inside Postgres

@@ -1,57 +1,9 @@
-const fs = require('fs');
-const path = require('path');
-const crypto = require('crypto');
 const executionService = require('../services/executionService');
 const cache = require('../utils/cache');
+const { saveBase64Image } = require('../utils/uploadHelper');
 
 function invalidateExecutionCache(tenantId) {
   cache.delByPrefix(`${tenantId}:executions:`);
-}
-
-function saveBase64Image(base64Str) {
-  if (!base64Str || !base64Str.startsWith('data:image/')) {
-    return base64Str;
-  }
-
-  try {
-    const matches = base64Str.match(/^data:([A-Za-z-+\/]+);base64,(.+)$/);
-    if (!matches || matches.length !== 3) {
-      return base64Str;
-    }
-
-    const mimeType = matches[1];
-    const base64Data = matches[2];
-    const buffer = Buffer.from(base64Data, 'base64');
-
-    // Generate MD5 checksum for physical isolation & duplicate protection
-    const hash = crypto.createHash('md5').update(buffer).digest('hex');
-
-    // Detect format extension
-    let extension = 'jpg';
-    if (mimeType.includes('png')) extension = 'png';
-    else if (mimeType.includes('gif')) extension = 'gif';
-    else if (mimeType.includes('webp')) extension = 'webp';
-
-    const filename = `${hash}.${extension}`;
-    const uploadDir = path.join(__dirname, '../uploads');
-
-    // Automatically provision directory if missing
-    if (!fs.existsSync(uploadDir)) {
-      fs.mkdirSync(uploadDir, { recursive: true });
-    }
-
-    const filepath = path.join(uploadDir, filename);
-
-    // Save physical image securely to server disk space
-    fs.writeFileSync(filepath, buffer);
-
-    console.log(`[File Upload System] Image saved physically to database path: /uploads/${filename} | Length: ${buffer.length} bytes | MD5: ${hash}`);
-
-    return `/uploads/${filename}`;
-  } catch (err) {
-    console.error('[File Upload Error] Failed to persist file payload to cPanel workspace:', err);
-    return base64Str;
-  }
 }
 
 class ExecutionController {
@@ -60,12 +12,15 @@ class ExecutionController {
    */
   async record(req, res, next) {
     try {
+      const companyId = req.user.companyId || req.user.tenantId;
+      const photoUrl = await saveBase64Image(req.body.photoUrl, companyId);
+
       const payload = {
         pointId: req.body.pointId,
         tenantId: req.user.tenantId,
         status: req.body.status || 'EXECUTED',
         failureReason: req.body.failureReason,
-        photoUrl: saveBase64Image(req.body.photoUrl),
+        photoUrl: photoUrl,
         technicianName: req.user.name,
         technicianId: req.user.id,
         quantity: req.body.quantity || '10g',

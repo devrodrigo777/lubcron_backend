@@ -92,11 +92,22 @@ if (!fs.existsSync(uploadDir)) {
   fs.mkdirSync(uploadDir, { recursive: true });
 }
 
-app.get('/uploads/:filename', authHandler, async (req, res) => {
+app.get('/uploads/:param1/:param2?', authHandler, async (req, res) => {
   try {
-    const rawFilename = req.params.filename;
+    let companyFolder = '';
+    let rawFilename = '';
+
+    if (req.params.param2) {
+      companyFolder = req.params.param1;
+      rawFilename = req.params.param2;
+    } else {
+      rawFilename = req.params.param1;
+    }
+
     const filename = path.basename(rawFilename);
-    const filepath = path.join(uploadDir, filename);
+    const filepath = companyFolder
+      ? path.join(uploadDir, companyFolder, filename)
+      : path.join(uploadDir, filename);
 
     // Prevent directory path traversal attacks
     const resolvedPath = path.resolve(filepath);
@@ -105,14 +116,26 @@ app.get('/uploads/:filename', authHandler, async (req, res) => {
     }
 
     if (!fs.existsSync(resolvedPath)) {
+      // Fallback: if requested /uploads/:companyId/:filename but file is in root /uploads/:filename
+      if (companyFolder) {
+        const rootPath = path.resolve(path.join(uploadDir, filename));
+        if (fs.existsSync(rootPath) && rootPath.startsWith(path.resolve(uploadDir))) {
+          return res.sendFile(rootPath);
+        }
+      }
       return res.status(404).json({ success: false, message: 'Arquivo não encontrado.' });
     }
 
     const userTenantId = req.user ? req.user.tenantId : null;
+    const userCompanyId = req.user ? req.user.companyId : null;
     const isSuper = req.user ? req.user.role === 'SUPER' : false;
 
     // Tenant isolation validation: enforce non-cross-tenant access
     if (!isSuper && userTenantId) {
+      if (companyFolder && userCompanyId && companyFolder.toLowerCase() === userCompanyId.toLowerCase()) {
+        return res.sendFile(resolvedPath);
+      }
+
       const [executionRecord, checkRecord, alertRecord] = await Promise.all([
         prisma.execution.findFirst({
           where: {

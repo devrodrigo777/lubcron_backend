@@ -1,6 +1,7 @@
 const assetService = require('../services/assetService');
 const { prisma } = require('../config/db');
 const cache = require('../utils/cache');
+const { saveBase64Image } = require('../utils/uploadHelper');
 
 function invalidateAssetCache(tenantId) {
   cache.delByPrefix(`${tenantId}:assets:tree:`);
@@ -468,6 +469,10 @@ class AssetController {
   async addAlert(req, res, next) {
     try {
       const tenantId = req.user.tenantId;
+      const companyId = req.user.companyId || tenantId;
+      if (req.body && req.body.evidencePhoto) {
+        req.body.evidencePhoto = await saveBase64Image(req.body.evidencePhoto, companyId);
+      }
       const alert = await assetService.createAlert(tenantId, req.body);
       res.status(201).json({
         success: true,
@@ -482,6 +487,10 @@ class AssetController {
   async updateAlert(req, res, next) {
     try {
       const tenantId = req.user.tenantId;
+      const companyId = req.user.companyId || tenantId;
+      if (req.body && req.body.evidencePhoto) {
+        req.body.evidencePhoto = await saveBase64Image(req.body.evidencePhoto, companyId);
+      }
       const { id } = req.params;
       const alert = await assetService.updateAlert(id, tenantId, req.body);
       res.status(200).json({
@@ -650,8 +659,12 @@ class AssetController {
   async addCheckLog(req, res, next) {
     try {
       const tenantId = req.user.tenantId;
+      const companyId = req.user.companyId || tenantId;
       const userId = req.user.id;
       const userName = req.user.name || 'Técnico';
+      if (req.body && req.body.evidencePhoto) {
+        req.body.evidencePhoto = await saveBase64Image(req.body.evidencePhoto, companyId);
+      }
       const log = await assetService.createCheckLog(tenantId, userId, userName, req.body);
       res.status(201).json({
         success: true,
