@@ -11,6 +11,7 @@ router.post('/record', authHandler, checkPermission('field'), executionControlle
 router.post('/action', authHandler, checkPermission(['calendar', 'field']), executionController.recordAction);
 router.get('/actions', authHandler, checkPermission(['calendar', 'reports', 'field']), executionController.getTaskActions);
 router.get('/scheduled-tasks', authHandler, checkPermission(['calendar', 'reports', 'field']), executionController.getScheduledTasks);
+// router.post('/scheduled-task', authHandler, checkPermission(['calendar', 'field', 'assets']), executionController.createScheduledTask);
 
 // 3. Historical query logs (Calendar, Field, or Reports permission)
 router.get('/history', authHandler, checkPermission(['calendar', 'field', 'reports']), executionController.getHistory);
