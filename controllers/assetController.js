@@ -1334,16 +1334,6 @@ class AssetController {
         }
       }
 
-      // Create exactly 1 consolidated notification for the entire import process
-      await prisma.notification.create({
-        data: {
-          tenantId,
-          title: 'Importação de Ativos Concluída',
-          message: `Sua importação foi processada com sucesso: ${areasAdded} área(s), ${equipmentsAdded} equipamento(s) e ${activitiesAdded} atividade(s) de lubrificação cadastradas.`,
-          type: 'ASSETS'
-        }
-      }).catch(err => console.error('Erro ao gerar notificação consolidada de importação:', err));
-
       // Invalidate asset tree, routing points, and lubricants caches
       invalidateAssetCache(tenantId);
       cache.del(`${tenantId}:assets:lubricants`);
