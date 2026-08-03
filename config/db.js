@@ -11,6 +11,8 @@ const dbConfig = {
   port: parseInt(process.env.DB_PORT || '5432', 10),
 };
 
+const useSsl = String(process.env.PG_SSL || '').toLowerCase() === 'true';
+
 // 2. Monta a connection string dinamicamente para o Prisma (evita erro de string vazia no cPanel)
 const connectionString = process.env.DATABASE_URL || 
   `postgresql://${dbConfig.user}:${encodeURIComponent(dbConfig.password)}@${dbConfig.host}:${dbConfig.port}/${dbConfig.database}?schema=public`;
@@ -25,7 +27,7 @@ const rawPool = new Pool({
   database: dbConfig.database,
   password: dbConfig.password,
   port: dbConfig.port,
-  ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false,
+  ssl: useSsl ? { rejectUnauthorized: false } : false,
   // Limita o pool para não estourar a memória compartilhada da hospedagem cPanel
   max: 10, 
   idleTimeoutMillis: 30000,

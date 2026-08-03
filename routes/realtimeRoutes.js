@@ -141,7 +141,7 @@ async function startPgListener() {
   if (pgListenerClient) return;
   try {
     // Configure triggers first
-    await setupDatabaseTriggers();
+    //await setupDatabaseTriggers();
 
     pgListenerClient = await rawPool.connect();
     await pgListenerClient.query('LISTEN lubcron_updates');
