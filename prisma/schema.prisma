@@ -549,6 +549,7 @@ model SystemSettings {
   allowlist        String   @default("127.0.0.1,::1")
   maintenanceStart String?
   maintenanceEnd   String?
+  softwareVersion  String?  @default("v2.4.0")
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 

@@ -583,12 +583,62 @@ class CompanyController {
     }
   }
 
+  async triggerSoftwareUpdate(req, res, next) {
+    try {
+      if (req.user?.role !== 'SUPER') {
+        return res.status(403).json({ success: false, message: 'Acesso negado. Apenas super-administradores do software podem disparar atualizações.' });
+      }
+
+      const { version } = req.body;
+      if (!version || typeof version !== 'string' || !version.trim()) {
+        return res.status(400).json({ success: false, message: 'A versão do software é obrigatória (ex: v2.5.0).' });
+      }
+
+      const trimmedVersion = version.trim();
+      const { prisma } = require('../config/db');
+
+      let settings = await prisma.systemSettings.upsert({
+        where: { id: 'singleton' },
+        update: { softwareVersion: trimmedVersion },
+        create: { id: 'singleton', appMode: 'PRODUCAO', allowlist: '127.0.0.1,::1', softwareVersion: trimmedVersion }
+      });
+
+      // Broadcast SSE update event to ALL connected clients immediately
+      const activeSseClients = global.activeSseClients || [];
+      let sentCount = 0;
+      activeSseClients.forEach(client => {
+        try {
+          client.res.write(`data: ${JSON.stringify({
+            type: 'SOFTWARE_UPDATE',
+            version: trimmedVersion,
+            timestamp: Date.now()
+          })}\n\n`);
+          sentCount++;
+        } catch (err) {
+          console.error('[SSE Software Update Error] Erro ao disparar para cliente:', err);
+        }
+      });
+
+      console.log(`[Software Update] Nova versão ${trimmedVersion} disparada com sucesso para ${sentCount} cliente(s) SSE ativos.`);
+
+      res.status(200).json({
+        success: true,
+        message: `Versão ${trimmedVersion} salva e enviada para ${sentCount} dispositivo(s) conectado(s)!`,
+        version: trimmedVersion,
+        notifiedDevices: sentCount
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
   async getSystemSettings(req, res, next) {
     try {
       if (req.user?.role !== 'SUPER') {
         return res.status(403).json({ success: false, message: 'Acesso negado. Apenas super-administradores do software.' });
       }
       const { prisma } = require('../config/db');
+
       let settings = await prisma.systemSettings.findUnique({
         where: { id: 'singleton' }
       });
@@ -598,6 +648,7 @@ class CompanyController {
             id: 'singleton',
             appMode: 'PRODUCAO',
             allowlist: '127.0.0.1,::1',
+            softwareVersion: 'v2.4.0',
             maintenanceStart: null,
             maintenanceEnd: null
           }
@@ -615,6 +666,7 @@ class CompanyController {
           id: 'singleton',
           appMode: 'PRODUCAO',
           allowlist: '127.0.0.1,::1',
+          softwareVersion: 'v2.4.0',
           maintenanceStart: null,
           maintenanceEnd: null
         }
@@ -627,29 +679,33 @@ class CompanyController {
       if (req.user?.role !== 'SUPER') {
         return res.status(403).json({ success: false, message: 'Acesso negado.' });
       }
-      const { appMode, allowlist, maintenanceStart, maintenanceEnd } = req.body;
+      const { appMode, allowlist, maintenanceStart, maintenanceEnd, softwareVersion } = req.body;
       const { prisma } = require('../config/db');
-      
+
+      const updateData = {
+        appMode: appMode || 'PRODUCAO',
+        allowlist: allowlist || '127.0.0.1,::1',
+        maintenanceStart: maintenanceStart || null,
+        maintenanceEnd: maintenanceEnd || null
+      };
+
+      if (softwareVersion && typeof softwareVersion === 'string') {
+        updateData.softwareVersion = softwareVersion.trim();
+      }
+
       const settings = await prisma.systemSettings.upsert({
         where: { id: 'singleton' },
-        update: {
-          appMode: appMode || 'PRODUCAO',
-          allowlist: allowlist || '127.0.0.1,::1',
-          maintenanceStart: maintenanceStart || null,
-          maintenanceEnd: maintenanceEnd || null
-        },
+        update: updateData,
         create: {
           id: 'singleton',
-          appMode: appMode || 'PRODUCAO',
-          allowlist: allowlist || '127.0.0.1,::1',
-          maintenanceStart: maintenanceStart || null,
-          maintenanceEnd: maintenanceEnd || null
+          ...updateData,
+          softwareVersion: softwareVersion || 'v2.4.0'
         }
       });
       
       res.status(200).json({
         success: true,
-        message: 'Configurações de acesso atualizadas com sucesso!',
+        message: 'Configurações do sistema salvas com sucesso!',
         data: settings
       });
     } catch (err) {
@@ -673,6 +729,7 @@ class CompanyController {
         settings = {
           appMode: 'PRODUCAO',
           allowlist: '127.0.0.1,::1',
+          softwareVersion: 'v2.4.0',
           maintenanceStart: null,
           maintenanceEnd: null
         };
@@ -694,6 +751,7 @@ class CompanyController {
         appMode: settings.appMode,
         maintenanceStart: settings.maintenanceStart,
         maintenanceEnd: settings.maintenanceEnd,
+        softwareVersion: settings.softwareVersion || 'v2.4.0',
         clientIp: clientIp,
         isAllowed: isAllowed
       });
@@ -704,6 +762,7 @@ class CompanyController {
         appMode: 'PRODUCAO',
         maintenanceStart: null,
         maintenanceEnd: null,
+        softwareVersion: 'v2.4.0',
         clientIp: '127.0.0.1',
         isAllowed: true
       });
