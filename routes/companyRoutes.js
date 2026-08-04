@@ -7,6 +7,7 @@ const authHandler = require('../middlewares/authHandler');
 router.get('/public-status', companyController.getPublicSystemStatus);
 router.get('/system-settings', authHandler, companyController.getSystemSettings);
 router.post('/system-settings', authHandler, companyController.updateSystemSettings);
+router.post('/trigger-software-update', authHandler, companyController.triggerSoftwareUpdate);
 
 // 1.5. Fetch access logs for monitoring
 router.get('/access-logs', authHandler, companyController.getAccessLogs);
