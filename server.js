@@ -15,6 +15,7 @@ const executionRoutes = require('./routes/executionRoutes');
 const supportRoutes = require('./routes/supportRoutes');
 const companyRoutes = require('./routes/companyRoutes');
 const realtimeRoutes = require('./routes/realtimeRoutes');
+const repositoryRoutes = require('./routes/repositoryRoutes');
 
 const cookieParser = require('cookie-parser');
 
@@ -36,8 +37,8 @@ app.use(cors({
   credentials: true
 }));
 app.use(cookieParser());
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+app.use(express.json({ limit: '50mb' }));
+app.use(express.urlencoded({ extended: true, limit: '50mb' }));
 
 // 1.2 Maintenance Mode Enforcement Middleware
 const maintenanceMiddleware = async (req, res, next) => {
@@ -136,7 +137,7 @@ app.get('/uploads/:param1/:param2?', authHandler, async (req, res) => {
         return res.sendFile(resolvedPath);
       }
 
-      const [executionRecord, checkRecord, alertRecord] = await Promise.all([
+      const [executionRecord, checkRecord, alertRecord, repoRecord] = await Promise.all([
         prisma.execution.findFirst({
           where: {
             tenantId: userTenantId,
@@ -157,12 +158,19 @@ app.get('/uploads/:param1/:param2?', authHandler, async (req, res) => {
             evidencePhoto: { contains: filename }
           },
           select: { id: true }
+        }),
+        prisma.repositoryDocument.findFirst({
+          where: {
+            tenantId: userTenantId,
+            fileUrl: { contains: filename }
+          },
+          select: { id: true }
         })
       ]);
 
-      const belongsToUserTenant = Boolean(executionRecord || checkRecord || alertRecord);
+      const belongsToUserTenant = Boolean(executionRecord || checkRecord || alertRecord || repoRecord);
 
-      const [otherExecution, otherCheck, otherAlert] = await Promise.all([
+      const [otherExecution, otherCheck, otherAlert, otherRepo] = await Promise.all([
         prisma.execution.findFirst({
           where: {
             tenantId: { not: userTenantId },
@@ -183,10 +191,17 @@ app.get('/uploads/:param1/:param2?', authHandler, async (req, res) => {
             evidencePhoto: { contains: filename }
           },
           select: { id: true }
+        }),
+        prisma.repositoryDocument.findFirst({
+          where: {
+            tenantId: { not: userTenantId },
+            fileUrl: { contains: filename }
+          },
+          select: { id: true }
         })
       ]);
 
-      const belongsToOtherTenant = Boolean(otherExecution || otherCheck || otherAlert);
+      const belongsToOtherTenant = Boolean(otherExecution || otherCheck || otherAlert || otherRepo);
 
       if (belongsToOtherTenant && !belongsToUserTenant) {
         console.warn(`[Upload Isolation Block] User ${req.user.id} (Tenant: ${userTenantId}) blocked from viewing file ${filename} owned by another tenant.`);
@@ -220,6 +235,7 @@ app.use('/executions', executionRoutes);
 app.use('/support', supportRoutes);
 app.use('/companies', companyRoutes);
 app.use('/realtime', realtimeRoutes);
+app.use('/repository', repositoryRoutes);
 
 // Fallback Route for non-existing endpoints
 app.use('*', (req, res) => {

@@ -95,7 +95,62 @@ async function saveBase64Image(base64Str, companyIdOrTenantId) {
   }
 }
 
+/**
+ * Saves a base64 document file (PDF, doc, etc.) into the company's dedicated subfolder inside /uploads.
+ * Returns { fileUrl: '/uploads/{companyId}/{filename}', fileSize: number, mimeType: string }
+ */
+async function saveBase64Document(base64Str, companyIdOrTenantId, originalFileName = 'document.pdf') {
+  if (!base64Str || typeof base64Str !== 'string') {
+    throw new Error('Payload do arquivo é inválido.');
+  }
+
+  let mimeType = 'application/pdf';
+  let base64Data = base64Str;
+
+  if (base64Str.startsWith('data:')) {
+    const matches = base64Str.match(/^data:([A-Za-z0-9-+\/.]+);base64,(.+)$/);
+    if (matches && matches.length === 3) {
+      mimeType = matches[1];
+      base64Data = matches[2];
+    }
+  }
+
+  const buffer = Buffer.from(base64Data, 'base64');
+  const companyId = await resolveCompanyId(companyIdOrTenantId);
+
+  // Generate unique encoded filename using MD5 hash + timestamp + random token + extension
+  const hash = crypto.createHash('md5').update(buffer).digest('hex').substring(0, 12);
+  const randomSuffix = crypto.randomBytes(6).toString('hex');
+  let ext = path.extname(originalFileName) || '.pdf';
+  if (!ext || ext === '.') {
+    if (mimeType.includes('pdf')) ext = '.pdf';
+    else if (mimeType.includes('png')) ext = '.png';
+    else if (mimeType.includes('jpeg') || mimeType.includes('jpg')) ext = '.jpg';
+    else ext = '.doc';
+  }
+
+  const filename = `doc_${Date.now()}_${hash}_${randomSuffix}${ext}`;
+  const companyUploadDir = path.join(__dirname, '../uploads', companyId);
+
+  if (!fs.existsSync(companyUploadDir)) {
+    fs.mkdirSync(companyUploadDir, { recursive: true });
+  }
+
+  const filepath = path.join(companyUploadDir, filename);
+  fs.writeFileSync(filepath, buffer);
+
+  const relativeUrl = `/uploads/${companyId}/${filename}`;
+  console.log(`[Document Upload] File saved to ${relativeUrl} | ${buffer.length} bytes`);
+
+  return {
+    fileUrl: relativeUrl,
+    fileSize: buffer.length,
+    mimeType
+  };
+}
+
 module.exports = {
   saveBase64Image,
+  saveBase64Document,
   resolveCompanyId
 };
