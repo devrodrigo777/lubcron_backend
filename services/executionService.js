@@ -83,11 +83,15 @@ class ExecutionService {
         throw new Error('Ponto de lubrificação não encontrado.');
       }
 
-      const matchedLubePrice = point?.lubricant?.pricePerUnit || 0.0;
+      const reqUnitPrice = payload.unitPrice ?? payload.pricePerUnit;
+      const matchedLubePrice = (reqUnitPrice !== undefined && reqUnitPrice !== null && !isNaN(parseFloat(reqUnitPrice)) && parseFloat(reqUnitPrice) > 0)
+        ? parseFloat(reqUnitPrice)
+        : (point?.lubricant?.pricePerUnit || 0.0);
+      const matchedManufacturer = payload.manufacturer || point?.lubricant?.manufacturer || '';
       const qtyVal = parseFloat(quantity) || point?.quantity || 0.0;
       const calculatedTotalPrice = qtyVal * matchedLubePrice;
 
-      // 1. Log the execution record (with historical price and total price)
+      // 1. Log the execution record (with historical price, total price, and manufacturer)
       const execution = await tx.execution.create({
         data: {
           pointId,
@@ -110,6 +114,7 @@ class ExecutionService {
           areaName: point?.equipment?.area?.name || '',
           lubricantName: point?.lubricant?.name || '',
           lubricantUnit: point?.lubricant?.quantityUnit || point?.quantityUnit || 'g',
+          manufacturer: matchedManufacturer,
           performedAt: new Date()
         }
       });
@@ -501,6 +506,8 @@ class ExecutionService {
       lubricantUnit: r.lubricantUnit || r.point?.lubricant?.quantityUnit || 'g',
       lubricantId: r.point?.lubricantId || r.point?.lubricant?.id || '',
       pricePerUnit: r.pricePerUnit,
+      unitPrice: r.pricePerUnit,
+      manufacturer: r.manufacturer || r.point?.lubricant?.manufacturer || '',
       totalPrice: r.totalPrice,
       photoUrl: r.photoUrl,
       quantity: r.quantity,
@@ -551,6 +558,7 @@ class ExecutionService {
         requiresDeenergization: true,
         deenergizationJustification: true,
         pricePerUnit: true,
+        manufacturer: true,
         totalPrice: true,
         createdAt: true
       },
@@ -1105,6 +1113,8 @@ class ExecutionService {
       lubricantUnit: r.lubricantUnit || r.point?.lubricant?.quantityUnit || 'g',
       lubricantId: r.point?.lubricantId || r.point?.lubricant?.id || '',
       pricePerUnit: r.pricePerUnit,
+      unitPrice: r.pricePerUnit,
+      manufacturer: r.manufacturer || r.point?.lubricant?.manufacturer || '',
       totalPrice: r.totalPrice,
       photoUrl: r.photoUrl,
       quantity: r.quantity,
