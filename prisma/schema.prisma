@@ -240,6 +240,7 @@ model Execution {
   areaName                    String?
   lubricantName               String?
   lubricantUnit               String?
+  manufacturer                String?           @default("")
   createdAt                   DateTime          @default(now())
 
   @@index([pointId])
