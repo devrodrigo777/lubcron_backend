@@ -30,6 +30,7 @@ model Tenant {
   sustainabilityLogs  SustainabilityLog[]
   notifications       Notification[]
   assetCheckLogs      AssetCheckLog[]
+  repositoryDocuments RepositoryDocument[]
 
   // Accessory master mappings
   manufacturers       Manufacturer[]
@@ -564,6 +565,27 @@ model RevokedToken {
 
   @@map("revoked_tokens")
 }
+
+model RepositoryDocument {
+  id           String   @id @default(uuid())
+  title        String
+  description  String?  @default("")
+  category     String   @default("MANUAL") // MANUAL, INSTRUCAO, PROCEDIMENTO, OUTRO
+  fileUrl      String
+  fileName     String
+  fileSize     Int      @default(0)
+  mimeType     String   @default("application/pdf")
+  uploadedBy   String   @default("")
+  uploaderRole String   @default("")
+  tenantId     String
+  tenant       Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([tenantId])
+  @@map("repository_documents")
+}
+
 
 
 
