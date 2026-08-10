@@ -31,6 +31,7 @@ model Tenant {
   notifications       Notification[]
   assetCheckLogs      AssetCheckLog[]
   repositoryDocuments RepositoryDocument[]
+  repositoryFolders   RepositoryFolder[]
 
   // Accessory master mappings
   manufacturers       Manufacturer[]
@@ -566,24 +567,63 @@ model RevokedToken {
   @@map("revoked_tokens")
 }
 
+model RepositoryFolder {
+  id          String               @id @default(uuid())
+  name        String
+  parentId    String?
+  parent      RepositoryFolder?    @relation("FolderHierarchy", fields: [parentId], references: [id], onDelete: Cascade)
+  children    RepositoryFolder[]   @relation("FolderHierarchy")
+  documents   RepositoryDocument[]
+  tenantId    String
+  tenant      Tenant               @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  createdBy   String?              @default("")
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+
+  @@index([parentId])
+  @@index([tenantId])
+  @@map("repository_folders")
+}
+
 model RepositoryDocument {
   id           String   @id @default(uuid())
   title        String
   description  String?  @default("")
-  category     String   @default("MANUAL") // MANUAL, INSTRUCAO, PROCEDIMENTO, OUTRO
+  category     String   @default("MANUAL") // MANUAL, INSTRUCAO, PROCEDIMENTO, LAUDO_TECNICO, OUTRO
   fileUrl      String
   fileName     String
   fileSize     Int      @default(0)
   mimeType     String   @default("application/pdf")
   uploadedBy   String   @default("")
   uploaderRole String   @default("")
+  folderId     String?
+  folder       RepositoryFolder? @relation(fields: [folderId], references: [id], onDelete: SetNull)
   tenantId     String
   tenant       Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
+  views        RepositoryDocumentView[]
+
   @@index([tenantId])
+  @@index([folderId])
   @@map("repository_documents")
+}
+
+model RepositoryDocumentView {
+  id          String             @id @default(uuid())
+  documentId  String
+  document    RepositoryDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  userId      String?            @default("")
+  userName    String             @default("Usuário")
+  userEmail   String?            @default("")
+  userRole    String?            @default("")
+  viewedAt    DateTime           @default(now())
+  tenantId    String
+
+  @@index([documentId])
+  @@index([tenantId])
+  @@map("repository_document_views")
 }
 
 
