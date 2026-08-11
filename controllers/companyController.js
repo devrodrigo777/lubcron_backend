@@ -768,6 +768,60 @@ class CompanyController {
       });
     }
   }
+
+  async getGlobalUpdates(req, res, next) {
+    try {
+      const updates = await companyService.getGlobalUpdates();
+      res.status(200).json({
+        success: true,
+        count: updates.length,
+        data: updates
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async addGlobalUpdate(req, res, next) {
+    try {
+      if (req.user?.role !== 'SUPER' && req.user?.role !== 'ADMIN') {
+        return res.status(403).json({
+          success: false,
+          message: 'Apenas administradores podem publicar atualizações e melhorias.'
+        });
+      }
+      const { title, content, type } = req.body;
+      const author = req.user ? (req.user.name || req.user.email) : 'Administrador Global';
+      const created = await companyService.addGlobalUpdate({ title, content, type, author });
+      res.status(201).json({
+        success: true,
+        message: 'Melhoria publicada com sucesso!',
+        data: created
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async deleteGlobalUpdate(req, res, next) {
+    try {
+      if (req.user?.role !== 'SUPER' && req.user?.role !== 'ADMIN') {
+        return res.status(403).json({
+          success: false,
+          message: 'Apenas administradores podem excluir atualizações.'
+        });
+      }
+      const { id } = req.params;
+      await companyService.deleteGlobalUpdate(id);
+      res.status(200).json({
+        success: true,
+        message: 'Melhoria removida do histórico.'
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
 }
 
 module.exports = new CompanyController();
+

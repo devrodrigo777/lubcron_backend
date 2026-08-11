@@ -626,6 +626,19 @@ model RepositoryDocumentView {
   @@map("repository_document_views")
 }
 
+model GlobalUpdate {
+  id        String   @id @default(uuid())
+  title     String
+  content   String
+  type      String   @default("improvement") // update, improvement, fix
+  author    String?  @default("Admin")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("global_updates")
+}
+
+
 
 
 

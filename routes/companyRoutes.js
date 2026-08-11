@@ -3,7 +3,13 @@ const router = express.Router();
 const companyController = require('../controllers/companyController');
 const authHandler = require('../middlewares/authHandler');
 
+// Global Updates & Improvements
+router.get('/global-updates', authHandler, companyController.getGlobalUpdates);
+router.post('/global-updates', authHandler, companyController.addGlobalUpdate);
+router.delete('/global-updates/:id', authHandler, companyController.deleteGlobalUpdate);
+
 // System Settings & Mode Controls (Public Status does not require authentication)
+
 router.get('/public-status', companyController.getPublicSystemStatus);
 router.get('/system-settings', authHandler, companyController.getSystemSettings);
 router.post('/system-settings', authHandler, companyController.updateSystemSettings);
