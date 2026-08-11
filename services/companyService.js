@@ -54,7 +54,7 @@ class CompanyService {
         data: {
           email: adminEmail,
           username: 'admin',
-          name: `Administrador ${name}`,
+          name: `ADM ${name}`,
           password: hashedPassword,
           role: 'ADMIN',
           tenantId: tenant.id
@@ -320,6 +320,85 @@ class CompanyService {
       where: { id: holidayId }
     });
   }
+
+  async getGlobalUpdates() {
+    try {
+      const updates = await prisma.globalUpdate.findMany({
+        orderBy: { createdAt: 'desc' }
+      });
+
+      if (updates.length === 0) {
+        const initialUpdates = [
+          {
+            title: 'Melhorias no Algoritmo de Sincronização Offline',
+            content: 'Otimizamos a sincronização automática de dados ao restabelecer a internet. O aplicativo agora sincroniza em segundo plano sem travar a navegação e avisa em formato de toast discretos.',
+            type: 'improvement',
+            author: 'Sistema Lubcron'
+          },
+          {
+            title: 'Notificações Push Re-desenhadas',
+            content: 'As notificações para o aplicativo móvel do técnico foram re-desenhadas e agrupadas por prioridade de urgência para evitar poluição visual. Corrigimos também as notificações duplicadas no cron job.',
+            type: 'fix',
+            author: 'Sistema Lubcron'
+          },
+          {
+            title: 'Módulo de Gestão de Lubrificantes e Transações',
+            content: 'Lançamos um novo módulo de histórico de movimentações e controle de estoque de lubrificantes. É possível gerenciar compras, entradas e saídas de produtos com relatórios consolidados em PDF.',
+            type: 'update',
+            author: 'Sistema Lubcron'
+          }
+        ];
+
+        for (const item of initialUpdates) {
+          await prisma.globalUpdate.create({ data: item });
+        }
+
+        return await prisma.globalUpdate.findMany({
+          orderBy: { createdAt: 'desc' }
+        });
+      }
+
+      return updates;
+    } catch (err) {
+      console.error('[CompanyService] Erro ao buscar atualizações globais:', err.message);
+      return [];
+    }
+  }
+
+  async addGlobalUpdate({ title, content, type, author }) {
+    if (!title || !content) {
+      throw new Error('Título e conteúdo são obrigatórios para publicar uma nova melhoria.');
+    }
+    const created = await prisma.globalUpdate.create({
+      data: {
+        title,
+        content,
+        type: type || 'improvement',
+        author: author || 'Administrador Global'
+      }
+    });
+
+    try {
+      const notificationService = require('./notificationService');
+      notificationService.sendPushNotification(
+        `Nova Melhoria Publicada: ${title}`,
+        content.length > 100 ? content.substring(0, 100) + '...' : content,
+        { targetAudience: 'ALL' }
+      ).catch(() => {});
+    } catch (e) {}
+
+    return created;
+  }
+
+  async deleteGlobalUpdate(id) {
+    if (!id) {
+      throw new Error('ID da melhoria é obrigatório para exclusão.');
+    }
+    return await prisma.globalUpdate.delete({
+      where: { id }
+    });
+  }
 }
 
 module.exports = new CompanyService();
+
