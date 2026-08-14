@@ -88,6 +88,7 @@ class ExecutionService {
         ? parseFloat(reqUnitPrice)
         : (point?.lubricant?.pricePerUnit || 0.0);
       const matchedManufacturer = payload.manufacturer || point?.lubricant?.manufacturer || '';
+      const matchedServiceType = payload.serviceType || payload.activityType || point?.serviceType || 'LUBRIFICAÇÃO';
       const qtyVal = parseFloat(quantity) || point?.quantity || 0.0;
       const calculatedTotalPrice = qtyVal * matchedLubePrice;
 
@@ -115,6 +116,8 @@ class ExecutionService {
           lubricantName: point?.lubricant?.name || '',
           lubricantUnit: point?.lubricant?.quantityUnit || point?.quantityUnit || 'g',
           manufacturer: matchedManufacturer,
+          serviceType: matchedServiceType,
+          activityType: matchedServiceType,
           performedAt: new Date()
         }
       });
@@ -526,8 +529,11 @@ class ExecutionService {
   /**
    * Retrieves lightweight historical logs for fast loading of dashboards and calendars.
    */
-  async getExecutionLogsLight(tenantId, limit = 5000, startDate, endDate) {
+  async getExecutionLogsLight(tenantId, limit = 5000, startDate, endDate, pointId) {
     const where = { tenantId };
+    if (pointId) {
+      where.pointId = pointId;
+    }
     if (startDate && endDate) {
       where.performedAt = {
         gte: new Date(startDate + "T00:00:00.000-03:00"),
@@ -560,6 +566,8 @@ class ExecutionService {
         pricePerUnit: true,
         manufacturer: true,
         totalPrice: true,
+        serviceType: true,
+        activityType: true,
         createdAt: true
       },
       orderBy: {

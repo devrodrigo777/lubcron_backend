@@ -243,6 +243,8 @@ model Execution {
   lubricantName               String?
   lubricantUnit               String?
   manufacturer                String?           @default("")
+  serviceType                 String?           @default("LUBRIFICAÇÃO")
+  activityType                String?           @default("LUBRIFICAÇÃO")
   createdAt                   DateTime          @default(now())
 
   @@index([pointId])

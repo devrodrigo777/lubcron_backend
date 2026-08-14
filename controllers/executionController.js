@@ -204,8 +204,8 @@ class ExecutionController {
   async getHistoryLight(req, res, next) {
     try {
       const tenantId = req.user.tenantId;
-      const { limit, startDate, endDate } = req.query;
-      const cacheKey = `${tenantId}:executions:history-light:${limit || 'default'}:${startDate || 'all'}:${endDate || 'all'}`;
+      const { limit, startDate, endDate, pointId } = req.query;
+      const cacheKey = `${tenantId}:executions:history-light:${pointId || 'all'}:${limit || 'default'}:${startDate || 'all'}:${endDate || 'all'}`;
       const cachedData = cache.get(cacheKey);
       if (cachedData) {
         return res.status(200).json({
@@ -215,7 +215,7 @@ class ExecutionController {
         });
       }
 
-      const logs = await executionService.getExecutionLogsLight(tenantId, limit || 5000, startDate, endDate);
+      const logs = await executionService.getExecutionLogsLight(tenantId, limit || 5000, startDate, endDate, pointId);
       cache.set(cacheKey, logs, 180); // 3 minutes TTL
 
       res.status(200).json({
