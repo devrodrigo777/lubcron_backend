@@ -312,29 +312,37 @@ class CompanyController {
   }
 
   /**
-   * Manual trigger / execution of daily cron consolidation.
+   * Manual trigger / execution of daily cron consolidation or shift summary.
    */
   async runCronOnDemand(req, res, next) {
     try {
-      if (req.user?.role !== 'SUPER') {
-        return res.status(403).json({ success: false, message: 'Acesso negado. Ação restrita a Super Admins.' });
+      if (req.user?.role !== 'SUPER' && req.user?.role !== 'ADMIN') {
+        return res.status(403).json({ success: false, message: 'Acesso negado. Ação restrita a Administradores.' });
       }
       
-      const scriptPath = require.resolve('../scripts/dailyCron.js');
-      delete require.cache[scriptPath];
-      
-      // Execute the daily consolidation script directly
-      require('../scripts/dailyCron.js');
-      
-      // Short delay to let file operations complete
-      await new Promise(resolve => setTimeout(resolve, 1500));
+      const { type = 'all', tenantId } = req.body || {};
+      const targetTenantId = req.user?.role === 'SUPER' ? (tenantId || null) : req.user.tenantId;
+
+      if (type === 'summary') {
+        const { runDailySummaryCron } = require('../scripts/dailySummaryCron');
+        await runDailySummaryCron(targetTenantId);
+      } else if (type === 'consolidate') {
+        const { runDailyCron } = require('../scripts/dailyCron');
+        await runDailyCron();
+      } else {
+        // Run full consolidation + daily shift summary
+        const { runDailyCron } = require('../scripts/dailyCron');
+        await runDailyCron();
+      }
       
       const { getCronLogs } = require('../utils/cronLogger');
       const logs = getCronLogs();
       
       res.status(200).json({
         success: true,
-        message: 'Rotina de consolidação diária executada com sucesso!',
+        message: type === 'summary' 
+          ? 'Resumo Diário de Turno disparado com sucesso!' 
+          : 'Rotina de consolidação e resumos diários executada com sucesso!',
         data: logs
       });
     } catch (err) {

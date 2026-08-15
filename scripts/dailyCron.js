@@ -343,23 +343,14 @@ async function runDailyCron() {
     console.error = originalError;
 
     // Save to global logs timeline
-    saveCronLog('SUCCESS', `Processamento finalizado: ${createdCount} criadas, ${skippedCount} puladas.`, logLines);
+    saveCronLog('SUCCESS', `Consolidação finalizada: ${createdCount} criadas, ${skippedCount} puladas.`, logLines);
 
-    // Disparar notificação operacional para todas as empresas (o que enviará o push único automaticamente)
+    // Executar a rotina do Resumo Diário / Fim de Turno estruturado
     try {
-      const tenants = await prisma.tenant.findMany();
-      const notificationService = require('../services/notificationService');
-      for (const tenant of tenants) {
-        await notificationService.createNotification({
-          tenantId: tenant.id,
-          title: 'Rota de Manutenção Atualizada',
-          message: 'Os cronogramas e rotas de manutenção industrial foram atualizados. Verifique suas tarefas pendentes.',
-          type: 'EXECUTION',
-          targetAudience: 'ADMINS_AND_TECHS'
-        });
-      }
-    } catch (pushErr) {
-      console.error('[CRON] Erro ao criar notificações de cronograma para as empresas:', pushErr);
+      const { runDailySummaryCron } = require('./dailySummaryCron');
+      await runDailySummaryCron();
+    } catch (summaryErr) {
+      console.error('[CRON] Erro ao disparar resumo diário a partir do consolidador:', summaryErr);
     }
 
   } catch (error) {
@@ -368,9 +359,17 @@ async function runDailyCron() {
     console.error('[CRON] Erro crítico ao executar rotina diária:', error);
     saveCronLog('ERROR', `Erro crítico: ${error.message || error}`, logLines);
   } finally {
-    await prisma.$disconnect();
+    if (require.main === module) {
+      await prisma.$disconnect();
+    }
   }
 }
 
-// Executa a rotina
-runDailyCron();
+// Se executado diretamente pelo terminal
+if (require.main === module) {
+  runDailyCron();
+}
+
+module.exports = {
+  runDailyCron
+};
