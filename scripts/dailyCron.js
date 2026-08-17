@@ -343,13 +343,37 @@ async function runDailyCron() {
     console.error = originalError;
 
     // Save to global logs timeline
-    saveCronLog('SUCCESS', `Processamento finalizado: ${createdCount} criadas, ${skippedCount} puladas.`, logLines);
+    saveCronLog('SUCCESS', `Consolidação finalizada: ${createdCount} criadas, ${skippedCount} puladas.`, logLines);
 
-    // Disparar notificação operacional para todas as empresas (o que enviará o push único automaticamente)
+    // Disparar notificação de atualização de rotas apenas para empresas cujo dia de hoje é um dia útil / dia de funcionamento
     try {
-      const tenants = await prisma.tenant.findMany();
+      const tenants = await prisma.tenant.findMany({
+        include: {
+          holidays: true
+        }
+      });
       const notificationService = require('../services/notificationService');
+      const targetDay = new Date(todayStr + 'T12:00:00');
+      const dayOfWeek = targetDay.getDay(); // 0 = Domingo, 1 = Segunda, ..., 6 = Sábado
+
       for (const tenant of tenants) {
+        let operatingDays = [1, 2, 3, 4, 5];
+        try {
+          if (tenant.operatingDays) {
+            operatingDays = typeof tenant.operatingDays === 'string'
+              ? JSON.parse(tenant.operatingDays)
+              : tenant.operatingDays;
+          }
+        } catch (e) {}
+
+        const isNonOperating = !operatingDays.includes(dayOfWeek);
+        const isHoliday = tenant.holidays && tenant.holidays.some(h => h.date === todayStr);
+
+        if (isNonOperating || isHoliday) {
+          console.log(`[CRON] Hoje (${todayStr}, dia da semana: ${dayOfWeek}) não é dia útil/de funcionamento para a empresa "${tenant.name}". Notificação de rota atualizada ignorada.`);
+          continue;
+        }
+
         await notificationService.createNotification({
           tenantId: tenant.id,
           title: 'Rota de Manutenção Atualizada',
@@ -357,6 +381,7 @@ async function runDailyCron() {
           type: 'EXECUTION',
           targetAudience: 'ADMINS_AND_TECHS'
         });
+        console.log(`[CRON] Notificação de rota atualizada disparada para a empresa "${tenant.name}".`);
       }
     } catch (pushErr) {
       console.error('[CRON] Erro ao criar notificações de cronograma para as empresas:', pushErr);
@@ -368,9 +393,17 @@ async function runDailyCron() {
     console.error('[CRON] Erro crítico ao executar rotina diária:', error);
     saveCronLog('ERROR', `Erro crítico: ${error.message || error}`, logLines);
   } finally {
-    await prisma.$disconnect();
+    if (require.main === module) {
+      await prisma.$disconnect();
+    }
   }
 }
 
-// Executa a rotina
-runDailyCron();
+// Se executado diretamente pelo terminal
+if (require.main === module) {
+  runDailyCron();
+}
+
+module.exports = {
+  runDailyCron
+};

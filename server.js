@@ -253,7 +253,33 @@ app.listen(PORT, '0.0.0.0', () => {
   console.log('====================================================');
   console.log(`[Lubcron Server] Rodando no endereço: http://0.0.0.0:${PORT}`);
   console.log(`[Config Postgres] Host: ${dbConfig.host} | Port: ${dbConfig.port}`);
-  console.log(`[Config Postgres] Timezone: America/Sao_Paulo`);
+  console.log(`[Config Postgres] Timezone: America/Sao_Paulo (Cron: America/Bahia)`);
   console.log('====================================================');
 
+  // NOTA: Em hospedagem compartilhada (cPanel/Plesk/VPS), as rotinas de cron são executadas
+  // externamente pelo Crontab do sistema operacional a cada 1 hora.
+  // Descomente o bloco abaixo apenas se preferir execução em memória pelo próprio processo Node.js:
+  /*
+  try {
+    const { runDailySummaryCron } = require('./scripts/dailySummaryCron');
+    
+    // Verificação inicial 30 segundos após startup
+    setTimeout(() => {
+      runDailySummaryCron(null, { mode: 'auto' }).catch(err => {
+        console.error('[Startup Scheduler] Erro ao checar dailySummaryCron no boot:', err);
+      });
+    }, 30000);
+
+    // Executa a cada 1 hora (3600000 ms)
+    setInterval(() => {
+      runDailySummaryCron(null, { mode: 'auto' }).catch(err => {
+        console.error('[Hourly Scheduler] Erro ao executar dailySummaryCron:', err);
+      });
+    }, 60 * 60 * 1000);
+
+    console.log('[Lubcron Scheduler] Agendador horário (1h) do dailySummaryCron iniciado com sucesso.');
+  } catch (schedErr) {
+    console.error('[Lubcron Scheduler] Erro ao inicializar agendador horário:', schedErr);
+  }
+  */
 });

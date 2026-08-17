@@ -526,12 +526,38 @@ class AssetService {
         alertId: alert.id,
         action: 'TRIGGERED',
         newStatus: 'PENDING',
-        details: `Alerta inicial de ${data.type === 'OIL_LEAK' ? 'Vazamento de Óleo' : 'Vibração excessiva'} registrado. Descrição: ${data.description}`,
+        details: `Alerta inicial de ${data.type === 'OIL_LEAK' ? 'Vazamento de Óleo' : data.type === 'VIBRATION' ? 'Vibração excessiva' : data.type === 'TEMPERATURE' ? 'Temperatura Crítica' : 'Anomalia'} registrado. Descrição: ${data.description}`,
         performedBy: data.triggeredBy || 'Sistema',
         performedAt: new Date(),
         tenantId
       }
     });
+
+    // Disparar notificação IMEDIATA de evento crítico para administradores e técnicos
+    try {
+      const notificationService = require('./notificationService');
+      const alertTypeLabels = {
+        'TEMPERATURE': 'Desvio Térmico / Alta Temperatura',
+        'OIL_LEAK': 'Vazamento de Lubrificante / Óleo',
+        'VIBRATION': 'Vibração Excessiva / Desalinhamento',
+        'CONTAMINATION': 'Contaminação de Lubrificante',
+        'STOPPAGE': 'Parada Crítica Não Programada',
+        'LUBRICATION_FAILURE': 'Falha / Impedimento de Lubrificação',
+        'CHECKLIST_REPORT': 'Problema Crítico de Checklist',
+        'NOISE': 'Ruído Anormal',
+        'OTHER': 'Anomalia Crítica de Confiabilidade'
+      };
+      const typeLabel = alertTypeLabels[data.type] || 'Evento Crítico Reportado';
+      await notificationService.createNotification({
+        tenantId,
+        title: `🚨 ${typeLabel}`,
+        message: `Equipamento "${equipmentName}" (${areaName || 'Área Industrial'}). Técnico: ${data.triggeredBy || 'Técnico'}. Ocorrência: ${data.description || data.details || 'Verifique o painel de anomalias.'}`,
+        type: 'ALERTS',
+        targetAudience: 'ADMINS_AND_TECHS'
+      });
+    } catch (notifErr) {
+      console.error('[AssetService] Erro ao disparar notificação imediata de alerta crítico:', notifErr);
+    }
 
     return alert;
   }
@@ -903,6 +929,20 @@ class AssetService {
           tenantId
         }
       });
+
+      // Disparar notificação IMEDIATA de problema crítico em checklist
+      try {
+        const notificationService = require('./notificationService');
+        await notificationService.createNotification({
+          tenantId,
+          title: '🚨 Problema Reportado em Checklist',
+          message: `Equipamento "${finalEquipName}" (${areaName || 'Sistema'}). Técnico: ${userName}. Ocorrência: ${desc}`,
+          type: 'ALERTS',
+          targetAudience: 'ADMINS_AND_TECHS'
+        });
+      } catch (notifErr) {
+        console.error('[AssetService] Erro ao disparar notificação de checklist com problema:', notifErr);
+      }
     }
 
     return log;

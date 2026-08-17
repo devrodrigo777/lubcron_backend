@@ -183,31 +183,28 @@ class ExecutionService {
         }
       }
 
-      // Generate notification for administrators atomic with the transaction
-      try {
-        const ptDetails = await tx.lubricationPoint.findUnique({
-          where: { id: pointId, tenantId },
-          include: { equipment: true }
-        });
-        const ptName = ptDetails ? ptDetails.name : 'Ponto';
-        const eqName = (ptDetails && ptDetails.equipment) ? ptDetails.equipment.name : 'Equipamento';
-        
-        const actionMsg = status === 'EXECUTED' 
-          ? 'realizou com sucesso' 
-          : (status === 'REPROGRAMMED' ? 'reagendou' : 'registrou como não executada/recusada');
-        
-        const detailsMsg = `O técnico ${technicianName || 'Técnico'} ${actionMsg} a manutenção no ponto "${ptName}" do equipamento "${eqName}".`;
-        
-        await tx.notification.create({
-          data: {
-            tenantId,
-            title: 'Atividade de Campo Registrada',
-            message: detailsMsg,
-            type: 'EXECUTION'
-          }
-        });
-      } catch (err) {
-        console.error('Erro ao salvar notificação de execução:', err);
+      // Generate immediate critical notification only if an execution failed / had impediment
+      if (status === 'NOT_EXECUTED') {
+        try {
+          const ptDetails = await tx.lubricationPoint.findUnique({
+            where: { id: pointId, tenantId },
+            include: { equipment: true }
+          });
+          const ptName = ptDetails ? ptDetails.name : 'Ponto';
+          const eqName = (ptDetails && ptDetails.equipment) ? ptDetails.equipment.name : 'Equipamento';
+          const detailsMsg = `Falha/Impedimento na execução do ponto "${ptName}" (${eqName}) reportado por ${technicianName || 'Técnico'}. Motivo: ${failureReason || 'Não informado'}.`;
+          
+          await tx.notification.create({
+            data: {
+              tenantId,
+              title: '⛔ Falha / Impedimento de Lubrificação',
+              message: detailsMsg,
+              type: 'ALERTS'
+            }
+          });
+        } catch (err) {
+          console.error('Erro ao salvar notificação de falha de execução:', err);
+        }
       }
 
       // Sync physical ScheduledTask record
@@ -340,45 +337,7 @@ class ExecutionService {
         console.error('Erro ao sincronizar ScheduledTask em recordTaskAction:', err);
       }
 
-      // 3. Gerar notificação para os administradores
-      try {
-        const point = await tx.lubricationPoint.findUnique({
-          where: { id: pointId },
-          include: {
-            equipment: true
-          }
-        });
-        const pointName = point?.name || 'Ponto';
-        const eqName = point?.equipment?.name || 'Equipamento';
-        
-        let title = '';
-        let message = '';
-        const formattedOriginalDate = originalDueDate ? String(originalDueDate).split('-').reverse().join('/') : '';
-        const formattedNewDate = newDueDate ? String(newDueDate).split('-').reverse().join('/') : '';
-
-        if (actionType === 'REPROGRAM') {
-          title = 'Atividade Reprogramada';
-          message = `A atividade do ponto "${pointName}" (${eqName}) planejada para ${formattedOriginalDate} foi reprogramada por ${technicianName || 'Técnico'} para ${formattedNewDate}. Motivo: ${reasonCategory || ''} - ${customReason || ''}`;
-        } else if (actionType === 'CANCEL') {
-          title = 'Atividade Cancelada / Postergada';
-          message = `A atividade do ponto "${pointName}" (${eqName}) planejada para ${formattedOriginalDate} foi cancelada / postergada por ${technicianName || 'Técnico'}. Motivo: ${reasonCategory || ''} - ${customReason || ''}`;
-        } else {
-          title = 'Atividade Modificada';
-          message = `A atividade do ponto "${pointName}" (${eqName}) planejada para ${formattedOriginalDate} foi modificada por ${technicianName || 'Técnico'}.`;
-        }
-
-        const notificationService = require('./notificationService');
-        await notificationService.createNotification({
-          tenantId,
-          title,
-          message,
-          type: 'EXECUTION',
-          targetAudience: 'ADMINS_ONLY'
-        });
-      } catch (notifErr) {
-        console.error('Erro ao disparar notificação administrativa de adiamento/reprogramação:', notifErr);
-      }
-
+      // Task action is recorded and will be summarized in the daily shift-end summary cron
       return action;
     });
   }
