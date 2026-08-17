@@ -312,7 +312,7 @@ class CompanyController {
   }
 
   /**
-   * Manual trigger / execution of daily cron consolidation or shift summary.
+   * Manual trigger / execution of daily cron consolidation, shift summary, or morning technical planning.
    */
   async runCronOnDemand(req, res, next) {
     try {
@@ -320,19 +320,34 @@ class CompanyController {
         return res.status(403).json({ success: false, message: 'Acesso negado. Ação restrita a Administradores.' });
       }
       
-      const { type = 'all', tenantId } = req.body || {};
+      const { type = 'all', tenantId, force = true } = req.body || {};
       const targetTenantId = req.user?.role === 'SUPER' ? (tenantId || null) : req.user.tenantId;
 
-      if (type === 'summary') {
+      let customMessage = 'Rotina executada com sucesso!';
+
+      if (type === 'summary' || type === 'all_summaries') {
         const { runDailySummaryCron } = require('../scripts/dailySummaryCron');
-        await runDailySummaryCron(targetTenantId);
+        await runDailySummaryCron(targetTenantId, { force: true, mode: 'all' });
+        customMessage = 'Resumo Diário (Noite) e Planejamento Técnico (Manhã) disparados com sucesso!';
+      } else if (type === 'night_summary') {
+        const { runDailySummaryCron } = require('../scripts/dailySummaryCron');
+        await runDailySummaryCron(targetTenantId, { force: true, mode: 'night' });
+        customMessage = 'Resumo Diário de Turno (19h) disparado com sucesso!';
+      } else if (type === 'morning_planning') {
+        const { runDailySummaryCron } = require('../scripts/dailySummaryCron');
+        await runDailySummaryCron(targetTenantId, { force: true, mode: 'morning' });
+        customMessage = 'Alerta de Planejamento Técnico e Baixa Frequência (08h) disparado com sucesso!';
       } else if (type === 'consolidate') {
         const { runDailyCron } = require('../scripts/dailyCron');
         await runDailyCron();
+        customMessage = 'Rotina de consolidação de tarefas diárias executada com sucesso!';
       } else {
-        // Run full consolidation + daily shift summary
+        // Run full consolidation + hourly summary
         const { runDailyCron } = require('../scripts/dailyCron');
+        const { runDailySummaryCron } = require('../scripts/dailySummaryCron');
         await runDailyCron();
+        await runDailySummaryCron(targetTenantId, { force: Boolean(force), mode: 'auto' });
+        customMessage = 'Rotina de consolidação e resumos diários executada com sucesso!';
       }
       
       const { getCronLogs } = require('../utils/cronLogger');
@@ -340,9 +355,7 @@ class CompanyController {
       
       res.status(200).json({
         success: true,
-        message: type === 'summary' 
-          ? 'Resumo Diário de Turno disparado com sucesso!' 
-          : 'Rotina de consolidação e resumos diários executada com sucesso!',
+        message: customMessage,
         data: logs
       });
     } catch (err) {
