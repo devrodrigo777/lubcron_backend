@@ -315,8 +315,8 @@ class ExecutionController {
   async getDelayedTasksPaginated(req, res, next) {
     try {
       const tenantId = req.user.tenantId;
-      const { page, limit, search } = req.query;
-      const cacheKey = `${tenantId}:executions:delayed-paginated:${page || '1'}:${limit || '10'}:${search || 'none'}`;
+      const { page, limit, search, areaId } = req.query;
+      const cacheKey = `${tenantId}:executions:delayed-paginated:${page || '1'}:${limit || '10'}:${search || 'none'}:${areaId || 'all'}`;
       const cachedData = cache.get(cacheKey);
       if (cachedData) {
         return res.status(200).json({
@@ -325,7 +325,7 @@ class ExecutionController {
         });
       }
 
-      const result = await executionService.getDelayedTasksPaginated(tenantId, { page, limit, search });
+      const result = await executionService.getDelayedTasksPaginated(tenantId, { page, limit, search, areaId });
       cache.set(cacheKey, result, 120); // 2 minutes TTL
 
       res.status(200).json({

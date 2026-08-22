@@ -1104,7 +1104,7 @@ class ExecutionService {
     };
   }
 
-  async getDelayedTasksPaginated(tenantId, { page = 1, limit = 8, search = "" }) {
+  async getDelayedTasksPaginated(tenantId, { page = 1, limit = 8, search = "", areaId = "" }) {
     const pageNum = parseInt(page, 10) || 1;
     const limitNum = parseInt(limit, 10) || 8;
 
@@ -1119,31 +1119,36 @@ class ExecutionService {
 
     const todayBahiaStr = formatBahiaDate(new Date());
 
-    const tasksRaw = await prisma.scheduledTask.findMany({
-      where: {
-        tenantId,
-        date: {
-          lt: todayBahiaStr
-        },
-        status: {
-          notIn: ['EXECUTADA', 'CANCELADA', 'REPROGRAMADA']
-        },
-        point: {
+    const whereClause = {
+      tenantId,
+      date: {
+        lt: todayBahiaStr
+      },
+      status: {
+        notIn: ['EXECUTADA', 'CANCELADA', 'REPROGRAMADA']
+      },
+      point: {
+        isDeleted: false,
+        isActive: true,
+        equipment: {
           isDeleted: false,
           isActive: true,
-          equipment: {
+          ...(areaId && areaId !== 'ALL' ? { areaId } : {}),
+          area: {
             isDeleted: false,
             isActive: true,
-            area: {
-              isDeleted: false,
-              isActive: true
-            }
+            ...(areaId && areaId !== 'ALL' ? { id: areaId } : {})
           }
         }
-      },
+      }
+    };
+
+    const tasksRaw = await prisma.scheduledTask.findMany({
+      where: whereClause,
       include: {
         point: {
           include: {
+            lubricant: true,
             equipment: {
               include: {
                 area: true
@@ -1165,13 +1170,13 @@ class ExecutionService {
         const pointName = task.point?.name || '';
         const equipName = task.point?.equipment?.name || '';
         const areaName = task.point?.equipment?.area?.name || '';
-        const osNumber = task.osNumber || '';
+        const lubeName = task.point?.lubricant?.name || '';
         const date = task.date || '';
         return (
           pointName.toLowerCase().includes(query) ||
           equipName.toLowerCase().includes(query) ||
           areaName.toLowerCase().includes(query) ||
-          osNumber.toLowerCase().includes(query) ||
+          lubeName.toLowerCase().includes(query) ||
           date.includes(query)
         );
       });
@@ -1185,7 +1190,7 @@ class ExecutionService {
     const startIndex = (pageNum - 1) * limitNum;
     const paginatedTasks = filtered.slice(startIndex, startIndex + limitNum);
 
-    const mappedTasks = paginatedTasks.map((task, idx) => {
+    const mappedTasks = paginatedTasks.map((task) => {
       const parts = todayBahiaStr.split('-');
       const targetParts = task.date.split('-');
       
@@ -1198,7 +1203,6 @@ class ExecutionService {
         pointId: task.pointId,
         date: task.date,
         status: 'overdue',
-        osNumber: task.osNumber || `OS-${10001 + idx + startIndex}`,
         point: {
           id: task.point.id,
           name: task.point.name,
@@ -1217,7 +1221,15 @@ class ExecutionService {
           requiresDeenergization: task.point.requiresDeenergization,
           operationState: task.point.operationState,
           lubricationMethod: task.point.lubricationMethod,
-          lastPerformedAt: task.point.lastPerformedAt
+          lastPerformedAt: task.point.lastPerformedAt,
+          lubricantName: task.point.lubricant?.name || '',
+          lubricant: task.point.lubricant ? {
+            id: task.point.lubricant.id,
+            name: task.point.lubricant.name,
+            type: task.point.lubricant.type,
+            manufacturer: task.point.lubricant.manufacturer,
+            quantityUnit: task.point.lubricant.quantityUnit
+          } : null
         },
         equipmentName: task.point.equipment ? task.point.equipment.name : 'Equipamento não especificado',
         areaName: (task.point.equipment && task.point.equipment.area) ? task.point.equipment.area.name : 'Área não mapeada',
