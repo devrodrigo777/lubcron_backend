@@ -16,12 +16,13 @@ const supportRoutes = require('./routes/supportRoutes');
 const companyRoutes = require('./routes/companyRoutes');
 const realtimeRoutes = require('./routes/realtimeRoutes');
 const repositoryRoutes = require('./routes/repositoryRoutes');
+const roleRoutes = require('./routes/roleRoutes');
 
 const cookieParser = require('cookie-parser');
 
 const app = express();
 app.set('trust proxy', 1);
-const PORT = process.env.PORT || 3001;
+const PORT = process.env.BACKEND_PORT || 3001;
 
 // 1. Core Global Middlewares
 app.use(cors({
@@ -236,6 +237,7 @@ app.use('/support', supportRoutes);
 app.use('/companies', companyRoutes);
 app.use('/realtime', realtimeRoutes);
 app.use('/repository', repositoryRoutes);
+app.use('/roles', roleRoutes);
 
 // Fallback Route for non-existing endpoints
 app.use('*', (req, res) => {
@@ -283,3 +285,4 @@ app.listen(PORT, '0.0.0.0', () => {
   }
   */
 });
+
