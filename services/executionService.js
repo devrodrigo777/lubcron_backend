@@ -379,6 +379,14 @@ class ExecutionService {
         gte: startDate,
         lte: endDate
       };
+    } else if (startDate) {
+      where.date = {
+        gte: startDate
+      };
+    } else if (endDate) {
+      where.date = {
+        lte: endDate
+      };
     }
     const tasks = await prisma.scheduledTask.findMany({
       where,
