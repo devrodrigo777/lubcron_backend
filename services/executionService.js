@@ -1082,8 +1082,22 @@ class ExecutionService {
       technicianId: r.technicianId,
       pointId: r.pointId,
       pointName: r.pointName || r.point?.name || 'Ponto de Lubrificação',
+      equipmentId: r.point?.equipmentId || r.point?.equipment?.id || null,
       equipmentName: r.equipmentName || r.point?.equipment?.name || 'Equipamento',
+      areaId: r.point?.equipment?.areaId || r.point?.equipment?.area?.id || null,
       areaName: r.areaName || r.point?.equipment?.area?.name || '',
+      equipment: r.point?.equipment ? {
+        id: r.point.equipment.id,
+        name: r.point.equipment.name,
+        tag: r.point.equipment.tag || null,
+        parentId: r.point.equipment.parentId || null,
+        areaId: r.point.equipment.areaId || null
+      } : null,
+      point: r.point ? {
+        id: r.point.id,
+        name: r.point.name,
+        equipmentId: r.point.equipmentId
+      } : null,
       lubricantName: r.lubricantName || r.point?.lubricant?.name || '',
       lubricantUnit: r.lubricantUnit || r.point?.lubricant?.quantityUnit || 'g',
       lubricantId: r.point?.lubricantId || r.point?.lubricant?.id || '',
@@ -1230,6 +1244,13 @@ class ExecutionService {
           operationState: task.point.operationState,
           lubricationMethod: task.point.lubricationMethod,
           lastPerformedAt: task.point.lastPerformedAt,
+          equipment: task.point.equipment ? {
+            id: task.point.equipment.id,
+            name: task.point.equipment.name,
+            tag: task.point.equipment.tag || null,
+            parentId: task.point.equipment.parentId || null,
+            areaId: task.point.equipment.areaId || null
+          } : null,
           lubricantName: task.point.lubricant?.name || '',
           lubricant: task.point.lubricant ? {
             id: task.point.lubricant.id,
