@@ -482,7 +482,11 @@ class AssetService {
         logEntries: true,
         equipment: {
           select: {
-            tag: true
+            id: true,
+            name: true,
+            tag: true,
+            parentId: true,
+            areaId: true
           }
         }
       },
