@@ -159,9 +159,23 @@ class ExecutionService {
             });
           }
 
-          // Register waste if manually selected (wasteQuantity provided and greater than zero)
+          // Register waste: Troca de óleo sempre resulta na quantidade trocada como resíduo
+          const isOilChange = (
+            (serviceType && (String(serviceType).toUpperCase().includes('TROCA') || String(serviceType).toUpperCase().includes('SUBSTITUI'))) ||
+            (point?.serviceType && (String(point.serviceType).toUpperCase().includes('TROCA') || String(point.serviceType).toUpperCase().includes('SUBSTITUI')))
+          );
+
+          let wQty = 0;
+          let isManual = false;
           if (wasteQuantity !== undefined && wasteQuantity !== null && parseFloat(wasteQuantity) > 0) {
-            const wQty = parseFloat(wasteQuantity);
+            wQty = parseFloat(wasteQuantity);
+            isManual = true;
+          } else if (isOilChange) {
+            // Troca de óleo sempre resulta na quantidade trocada como resíduo
+            wQty = qtyVal || (point?.quantity ? parseFloat(point.quantity) : 0.0);
+          }
+
+          if (wQty > 0 && point?.lubricantId) {
             const wUnitPrice = point?.lubricant?.wastePricePerLiter !== null && point?.lubricant?.wastePricePerLiter !== undefined
               ? parseFloat(point.lubricant.wastePricePerLiter)
               : 0.0;
@@ -173,7 +187,9 @@ class ExecutionService {
                 type: 'WASTE_GENERATED',
                 quantity: wQty,
                 performedBy: uName,
-                notes: `Resíduo registrado manualmente na troca de óleo do ponto: ${point.name}`,
+                notes: isManual 
+                  ? `Resíduo registrado manualmente na troca de óleo do ponto: ${point.name}`
+                  : `Resíduo gerado automaticamente na troca de óleo do ponto: ${point.name}`,
                 unitPrice: wUnitPrice,
                 totalPrice: wTotalPrice,
                 tenantId
