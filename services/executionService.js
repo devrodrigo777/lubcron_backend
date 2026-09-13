@@ -61,7 +61,12 @@ class ExecutionService {
       deenergizationJustification,
       wasteQuantity,
       wasteUnitPrice,
-      scheduledDate
+      scheduledDate,
+      serviceType,
+      activityType,
+      unitPrice,
+      pricePerUnit,
+      manufacturer
     } = payload;
 
     return await prisma.$transaction(async (tx) => {
@@ -83,12 +88,12 @@ class ExecutionService {
         throw new Error('Ponto de lubrificação não encontrado.');
       }
 
-      const reqUnitPrice = payload.unitPrice ?? payload.pricePerUnit;
+      const reqUnitPrice = unitPrice ?? pricePerUnit ?? payload.unitPrice ?? payload.pricePerUnit;
       const matchedLubePrice = (reqUnitPrice !== undefined && reqUnitPrice !== null && !isNaN(parseFloat(reqUnitPrice)) && parseFloat(reqUnitPrice) > 0)
         ? parseFloat(reqUnitPrice)
         : (point?.lubricant?.pricePerUnit || 0.0);
-      const matchedManufacturer = payload.manufacturer || point?.lubricant?.manufacturer || '';
-      const matchedServiceType = payload.serviceType || payload.activityType || point?.serviceType || 'LUBRIFICAÇÃO';
+      const matchedManufacturer = manufacturer || payload.manufacturer || point?.lubricant?.manufacturer || '';
+      const matchedServiceType = serviceType || activityType || payload.serviceType || payload.activityType || point?.serviceType || 'LUBRIFICAÇÃO';
       const qtyVal = parseFloat(quantity) || point?.quantity || 0.0;
       const calculatedTotalPrice = qtyVal * matchedLubePrice;
 
@@ -161,7 +166,7 @@ class ExecutionService {
 
           // Register waste: Troca de óleo sempre resulta na quantidade trocada como resíduo
           const isOilChange = (
-            (serviceType && (String(serviceType).toUpperCase().includes('TROCA') || String(serviceType).toUpperCase().includes('SUBSTITUI'))) ||
+            (matchedServiceType && (String(matchedServiceType).toUpperCase().includes('TROCA') || String(matchedServiceType).toUpperCase().includes('SUBSTITUI'))) ||
             (point?.serviceType && (String(point.serviceType).toUpperCase().includes('TROCA') || String(point.serviceType).toUpperCase().includes('SUBSTITUI')))
           );
 
@@ -176,9 +181,11 @@ class ExecutionService {
           }
 
           if (wQty > 0 && point?.lubricantId) {
-            const wUnitPrice = point?.lubricant?.wastePricePerLiter !== null && point?.lubricant?.wastePricePerLiter !== undefined
-              ? parseFloat(point.lubricant.wastePricePerLiter)
-              : 0.0;
+            const wUnitPrice = (wasteUnitPrice !== undefined && wasteUnitPrice !== null && !isNaN(parseFloat(wasteUnitPrice)) && parseFloat(wasteUnitPrice) > 0)
+              ? parseFloat(wasteUnitPrice)
+              : (point?.lubricant?.wastePricePerLiter !== null && point?.lubricant?.wastePricePerLiter !== undefined
+                ? parseFloat(point.lubricant.wastePricePerLiter)
+                : 0.0);
             const wTotalPrice = parseFloat((wQty * wUnitPrice).toFixed(2));
 
             await tx.sustainabilityLog.create({
