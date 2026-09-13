@@ -30,7 +30,12 @@ class ExecutionController {
         deenergizationJustification: req.body.deenergizationJustification,
         wasteQuantity: req.body.wasteQuantity,
         wasteUnitPrice: req.body.wasteUnitPrice,
-        scheduledDate: req.body.scheduledDate
+        scheduledDate: req.body.scheduledDate,
+        serviceType: req.body.serviceType || req.body.activityType,
+        activityType: req.body.activityType || req.body.serviceType,
+        unitPrice: req.body.unitPrice ?? req.body.pricePerUnit,
+        pricePerUnit: req.body.pricePerUnit ?? req.body.unitPrice,
+        manufacturer: req.body.manufacturer
       };
 
       if (!payload.pointId) {
