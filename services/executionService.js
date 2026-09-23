@@ -97,6 +97,72 @@ class ExecutionService {
       const qtyVal = parseFloat(quantity) || point?.quantity || 0.0;
       const calculatedTotalPrice = qtyVal * matchedLubePrice;
 
+      // Deduplication prevention: check if an execution was already recorded for this point on this date
+      const formatBahiaDate = (dateObj) => {
+        return new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'America/Bahia',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+        }).format(dateObj);
+      };
+      const dateToUse = scheduledDate || formatBahiaDate(new Date());
+
+      const startOfDay = new Date(`${dateToUse}T00:00:00.000-03:00`);
+      const endOfDay = new Date(`${dateToUse}T23:59:59.999-03:00`);
+
+      const existingExecution = await tx.execution.findFirst({
+        where: {
+          pointId,
+          tenantId,
+          performedAt: {
+            gte: startOfDay,
+            lte: endOfDay
+          }
+        },
+        orderBy: { performedAt: 'desc' }
+      });
+
+      if (existingExecution) {
+        if (photoUrl && (!existingExecution.photoUrl || existingExecution.photoUrl.length === 0)) {
+          await tx.execution.update({
+            where: { id: existingExecution.id },
+            data: { photoUrl }
+          });
+          existingExecution.photoUrl = photoUrl;
+        }
+
+        if (existingExecution.status === 'NOT_EXECUTED' && status === 'EXECUTED') {
+          await tx.execution.update({
+            where: { id: existingExecution.id },
+            data: {
+              status: 'EXECUTED',
+              failureReason: null,
+              quantity: String(quantity),
+              duration: parseInt(duration || '0', 10),
+              temperature: temperature ? parseFloat(temperature) : null,
+              wasDeenergized: wasDeenergized !== undefined ? wasDeenergized : null,
+              photoUrl: photoUrl || existingExecution.photoUrl
+            }
+          });
+
+          await tx.lubricationPoint.update({
+            where: { id: pointId, tenantId },
+            data: { lastPerformedAt: new Date() }
+          });
+
+          if (point?.lubricant?.trackStock) {
+            await tx.lubricant.update({
+              where: { id: point.lubricantId, tenantId },
+              data: { currentStock: { decrement: qtyVal } }
+            });
+          }
+        }
+
+        console.log(`[ExecutionService] Execução duplicada prevenida para o ponto "${point?.name || pointId}" na data ${dateToUse}. Registro mantido id: ${existingExecution.id}`);
+        return existingExecution;
+      }
+
       // 1. Log the execution record (with historical price, total price, and manufacturer)
       const execution = await tx.execution.create({
         data: {
@@ -287,6 +353,22 @@ class ExecutionService {
     } = payload;
 
     return await prisma.$transaction(async (tx) => {
+      // Deduplication check: verify if identical TaskAction already exists
+      const existingAction = await tx.taskAction.findFirst({
+        where: {
+          pointId,
+          tenantId,
+          date: String(originalDueDate),
+          action: actionType
+        },
+        orderBy: { performedAt: 'desc' }
+      });
+
+      if (existingAction) {
+        console.log(`[ExecutionService] Ação de atraso duplicada prevenida para o ponto "${pointId}" na data ${originalDueDate}.`);
+        return existingAction;
+      }
+
       // 1. Create the TaskAction record (using valid schema fields)
       const action = await tx.taskAction.create({
         data: {

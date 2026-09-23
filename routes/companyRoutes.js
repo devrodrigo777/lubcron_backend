@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const companyController = require('../controllers/companyController');
 const roleController = require('../controllers/roleController');
+const duplicateController = require('../controllers/duplicateController');
 const authHandler = require('../middlewares/authHandler');
 const { checkPermission } = require('../middlewares/permissionHandler');
 
@@ -27,6 +28,11 @@ router.post('/trigger-software-update', authHandler, checkPermission(['admin:edi
 
 // 1.5. Fetch access logs for monitoring
 router.get('/access-logs', authHandler, checkPermission(['admin:view', 'admin']), companyController.getAccessLogs);
+
+// Duplicate Records Audit & Cleanup
+router.get('/duplicates', authHandler, checkPermission(['admin:view', 'admin']), duplicateController.getDuplicates);
+router.delete('/duplicates/:type/:id', authHandler, checkPermission(['admin:edit', 'admin']), duplicateController.deleteDuplicate);
+router.post('/duplicates/clean-batch', authHandler, checkPermission(['admin:edit', 'admin']), duplicateController.cleanBatch);
 
 // Cron Job Timeline Logs & On-demand Execution
 router.get('/cron-logs', authHandler, checkPermission(['admin:view', 'admin']), companyController.getCronLogs);
