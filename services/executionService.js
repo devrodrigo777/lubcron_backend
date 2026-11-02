@@ -71,7 +71,7 @@ class ExecutionService {
 
     return await prisma.$transaction(async (tx) => {
       // Fetch point and lubricant details inside the transaction first to capture current prices
-      const point = await tx.lubricationPoint.findUnique({
+      const point = await tx.lubricationPoint.findFirst({
         where: { id: pointId, tenantId },
         include: {
           lubricant: true,
@@ -106,7 +106,8 @@ class ExecutionService {
           day: '2-digit'
         }).format(dateObj);
       };
-      const dateToUse = scheduledDate || formatBahiaDate(new Date());
+      const cleanDate = scheduledDate ? (scheduledDate.includes('T') ? scheduledDate.split('T')[0] : scheduledDate) : null;
+      const dateToUse = cleanDate || formatBahiaDate(new Date());
 
       const startOfDay = new Date(`${dateToUse}T00:00:00.000-03:00`);
       const endOfDay = new Date(`${dateToUse}T23:59:59.999-03:00`);
@@ -147,15 +148,49 @@ class ExecutionService {
           });
 
           await tx.lubricationPoint.update({
-            where: { id: pointId, tenantId },
+            where: { id: pointId },
             data: { lastPerformedAt: new Date() }
           });
 
           if (point?.lubricant?.trackStock) {
             await tx.lubricant.update({
-              where: { id: point.lubricantId, tenantId },
+              where: { id: point.lubricantId },
               data: { currentStock: { decrement: qtyVal } }
             });
+          }
+        }
+
+        const isSuccess = ['EXECUTED', 'EXECUTADA', 'CONFIRMADA', 'CONCLUIDA'].includes((status || existingExecution.status || '').toUpperCase());
+        if (isSuccess) {
+          try {
+            await tx.scheduledTask.updateMany({
+              where: {
+                pointId,
+                tenantId,
+                date: { lte: dateToUse },
+                status: { in: ['PENDENTE', 'ATRASADA'] }
+              },
+              data: { status: 'EXECUTADA' }
+            });
+            const existingSched = await tx.scheduledTask.findFirst({
+              where: { pointId, date: dateToUse, tenantId }
+            });
+            if (existingSched) {
+              await tx.scheduledTask.update({
+                where: { id: existingSched.id },
+                data: { status: 'EXECUTADA' }
+              });
+            } else {
+              await tx.scheduledTask.create({
+                data: { pointId, date: dateToUse, status: 'EXECUTADA', tenantId }
+              });
+            }
+            await tx.lubricationPoint.update({
+              where: { id: pointId },
+              data: { lastPerformedAt: payload.performedAt ? new Date(payload.performedAt) : new Date() }
+            });
+          } catch (syncErr) {
+            console.error('[ExecutionService] Erro ao sincronizar scheduledTask em execução duplicada:', syncErr);
           }
         }
 
@@ -189,16 +224,17 @@ class ExecutionService {
           manufacturer: matchedManufacturer,
           serviceType: matchedServiceType,
           activityType: matchedServiceType,
-          performedAt: new Date()
+          performedAt: payload.performedAt ? new Date(payload.performedAt) : new Date()
         }
       });
 
       // 2. If successfully performed, update the last performed date on the LubricationPoint
-      if (status === 'EXECUTED') {
+      const isSuccessStatus = ['EXECUTED', 'EXECUTADA', 'CONFIRMADA', 'CONCLUIDA'].includes((status || '').toUpperCase());
+      if (isSuccessStatus) {
         await tx.lubricationPoint.update({
-          where: { id: pointId, tenantId },
+          where: { id: pointId },
           data: {
-            lastPerformedAt: new Date()
+            lastPerformedAt: payload.performedAt ? new Date(payload.performedAt) : new Date()
           }
         });
 
@@ -208,7 +244,7 @@ class ExecutionService {
           // Decrement stock if trackStock is active
           if (point.lubricant.trackStock) {
             await tx.lubricant.update({
-              where: { id: point.lubricantId, tenantId },
+              where: { id: point.lubricantId },
               data: {
                 currentStock: {
                   decrement: qtyVal
@@ -275,7 +311,7 @@ class ExecutionService {
       // Generate immediate critical notification only if an execution failed / had impediment
       if (status === 'NOT_EXECUTED') {
         try {
-          const ptDetails = await tx.lubricationPoint.findUnique({
+          const ptDetails = await tx.lubricationPoint.findFirst({
             where: { id: pointId, tenantId },
             include: { equipment: true }
           });
@@ -298,25 +334,16 @@ class ExecutionService {
 
       // Sync physical ScheduledTask record
       try {
-        const formatBahiaDate = (dateObj) => {
-          return new Intl.DateTimeFormat('en-CA', {
-            timeZone: 'America/Bahia',
-            year: 'numeric',
-            month: '2-digit',
-            day: '2-digit'
-          }).format(dateObj);
-        };
-        const dateToUse = scheduledDate || formatBahiaDate(new Date());
+        const isSuccess = ['EXECUTED', 'EXECUTADA', 'CONFIRMADA', 'CONCLUIDA'].includes((status || '').toUpperCase());
+        const mappedStatus = isSuccess ? 'EXECUTADA' : (status === 'NOT_EXECUTED' || status === 'NAO_EXECUTADA' ? 'NAO_EXECUTADA' : 'PENDENTE');
 
         const existingSched = await tx.scheduledTask.findFirst({
           where: { pointId, date: dateToUse, tenantId }
         });
 
-        const mappedStatus = status === 'EXECUTED' ? 'EXECUTADA' : 'PENDENTE';
-
         if (existingSched) {
           await tx.scheduledTask.update({
-            where: { id: existingSched.id, tenantId },
+            where: { id: existingSched.id },
             data: { status: mappedStatus }
           });
         } else {
@@ -327,6 +354,19 @@ class ExecutionService {
               status: mappedStatus,
               tenantId
             }
+          });
+        }
+
+        // If execution succeeded, resolve any older pending or overdue scheduled tasks for this point
+        if (isSuccess) {
+          await tx.scheduledTask.updateMany({
+            where: {
+              pointId,
+              tenantId,
+              date: { lte: dateToUse },
+              status: { in: ['PENDENTE', 'ATRASADA'] }
+            },
+            data: { status: 'EXECUTADA' }
           });
         }
       } catch (err) {
@@ -365,6 +405,22 @@ class ExecutionService {
       });
 
       if (existingAction) {
+        try {
+          const dateToUse = String(originalDueDate);
+          const targetDate = newDueDate ? String(newDueDate) : null;
+          const mappedStatus = actionType === 'CANCEL' ? 'CANCELADA' : 'REPROGRAMADA';
+          const existingSched = await tx.scheduledTask.findFirst({
+            where: { pointId, date: dateToUse, tenantId }
+          });
+          if (existingSched) {
+            await tx.scheduledTask.update({
+              where: { id: existingSched.id },
+              data: { status: mappedStatus, reprogrammedTo: targetDate }
+            });
+          }
+        } catch (syncErr) {
+          console.error('[recordTaskAction] Erro sync duplicado:', syncErr);
+        }
         console.log(`[ExecutionService] Ação de atraso duplicada prevenida para o ponto "${pointId}" na data ${originalDueDate}.`);
         return existingAction;
       }
@@ -391,7 +447,7 @@ class ExecutionService {
 
         if (!isSameDate && dateToUse) {
           const existingSched = await tx.scheduledTask.findFirst({
-            where: { pointId, date: dateToUse }
+            where: { pointId, date: dateToUse, tenantId }
           });
 
           const mappedStatus = actionType === 'CANCEL' ? 'CANCELADA' : 'REPROGRAMADA';
@@ -1236,12 +1292,15 @@ class ExecutionService {
     const limitNum = parseInt(limit, 10) || 8;
 
     const formatBahiaDate = (dateObj) => {
-      return new Intl.DateTimeFormat('pt-BR', {
+      if (!dateObj) return '';
+      const d = (dateObj instanceof Date) ? dateObj : new Date(dateObj);
+      if (isNaN(d.getTime())) return '';
+      return new Intl.DateTimeFormat('en-CA', {
         timeZone: 'America/Bahia',
         year: 'numeric',
         month: '2-digit',
         day: '2-digit'
-      }).format(dateObj).split('/').reverse().join('-');
+      }).format(d);
     };
 
     const todayBahiaStr = formatBahiaDate(new Date());
@@ -1252,7 +1311,11 @@ class ExecutionService {
         lt: todayBahiaStr
       },
       status: {
-        notIn: ['EXECUTADA', 'CANCELADA', 'REPROGRAMADA']
+        notIn: [
+          'EXECUTADA', 'EXECUTED', 'CONCLUIDA', 'CONFIRMADA', 'FINALIZADA', 'DONE',
+          'CANCELADA', 'CANCELED', 'CANCELLED',
+          'REPROGRAMADA', 'REPROGRAMMED'
+        ]
       },
       point: {
         isDeleted: false,
@@ -1286,8 +1349,95 @@ class ExecutionService {
       }
     });
 
+    // Cross-check with executions and task actions to ensure already executed/confirmed tasks are never shown
+    const pointIds = Array.from(new Set(tasksRaw.map(t => t.pointId).filter(Boolean)));
+    const [executions, taskActions] = await Promise.all([
+      pointIds.length > 0 ? prisma.execution.findMany({
+        where: {
+          tenantId,
+          pointId: { in: pointIds },
+          status: { in: ['EXECUTED', 'EXECUTADA', 'CONFIRMADA', 'CONCLUIDA'] }
+        },
+        select: { pointId: true, performedAt: true }
+      }) : [],
+      pointIds.length > 0 ? prisma.taskAction.findMany({
+        where: {
+          tenantId,
+          pointId: { in: pointIds },
+          action: { in: ['CANCEL', 'CANCELADA', 'REPROGRAM', 'REPROGRAMADA'] }
+        },
+        select: { pointId: true, date: true, action: true }
+      }) : []
+    ]);
+
+    const execDatesByPoint = new Map();
+    for (const ex of executions) {
+      const dStr = formatBahiaDate(ex.performedAt);
+      if (dStr) {
+        if (!execDatesByPoint.has(ex.pointId)) {
+          execDatesByPoint.set(ex.pointId, new Set());
+        }
+        execDatesByPoint.get(ex.pointId).add(dStr);
+      }
+    }
+
+    const actionsByPointDate = new Set();
+    for (const ta of taskActions) {
+      actionsByPointDate.add(`${ta.pointId}_${ta.date}`);
+    }
+
+    const genuinelyOverdueTasks = [];
+    const tasksToHealInDb = [];
+
+    for (const task of tasksRaw) {
+      const taskStatusUpper = (task.status || '').toUpperCase();
+      if (['EXECUTADA', 'EXECUTED', 'CONCLUIDA', 'CONFIRMADA', 'FINALIZADA', 'DONE', 'CANCELADA', 'CANCELED', 'CANCELLED', 'REPROGRAMADA', 'REPROGRAMMED'].includes(taskStatusUpper)) {
+        continue;
+      }
+
+      if (actionsByPointDate.has(`${task.pointId}_${task.date}`)) {
+        tasksToHealInDb.push({ id: task.id, status: 'CANCELADA' });
+        continue;
+      }
+
+      let alreadyExecuted = false;
+      if (task.point?.lastPerformedAt) {
+        const lastPerfDateStr = formatBahiaDate(task.point.lastPerformedAt);
+        if (lastPerfDateStr && lastPerfDateStr >= task.date) {
+          alreadyExecuted = true;
+        }
+      }
+
+      if (!alreadyExecuted && execDatesByPoint.has(task.pointId)) {
+        const datesSet = execDatesByPoint.get(task.pointId);
+        for (const execDate of datesSet) {
+          if (execDate >= task.date) {
+            alreadyExecuted = true;
+            break;
+          }
+        }
+      }
+
+      if (alreadyExecuted) {
+        tasksToHealInDb.push({ id: task.id, status: 'EXECUTADA' });
+        continue;
+      }
+
+      genuinelyOverdueTasks.push(task);
+    }
+
+    // Auto-heal DB status asynchronously
+    if (tasksToHealInDb.length > 0) {
+      Promise.all(tasksToHealInDb.map(item =>
+        prisma.scheduledTask.update({
+          where: { id: item.id },
+          data: { status: item.status }
+        }).catch(err => console.warn('[DelayedTasks] Auto-heal error:', err.message))
+      )).catch(() => {});
+    }
+
     // Apply operating days & holidays filters
-    const tasks = await filterHolidaysAndNonOperatingDays(tasksRaw, tenantId);
+    const tasks = await filterHolidaysAndNonOperatingDays(genuinelyOverdueTasks, tenantId);
 
     // Apply search filter
     let filtered = tasks;

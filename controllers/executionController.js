@@ -31,6 +31,7 @@ class ExecutionController {
         wasteQuantity: req.body.wasteQuantity,
         wasteUnitPrice: req.body.wasteUnitPrice,
         scheduledDate: req.body.scheduledDate,
+        performedAt: req.body.performedAt,
         serviceType: req.body.serviceType || req.body.activityType,
         activityType: req.body.activityType || req.body.serviceType,
         unitPrice: req.body.unitPrice ?? req.body.pricePerUnit,
