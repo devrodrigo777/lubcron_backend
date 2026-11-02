@@ -97,6 +97,30 @@ async function runDailyCron() {
         continue;
       }
 
+      // Check if point was already executed on or after this date
+      let isAlreadyExecuted = false;
+      if (task.point?.lastPerformedAt) {
+        try {
+          const lastPerfStr = new Intl.DateTimeFormat('en-CA', {
+            timeZone: 'America/Bahia',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit'
+          }).format(new Date(task.point.lastPerformedAt));
+          if (lastPerfStr >= date) {
+            isAlreadyExecuted = true;
+          }
+        } catch (e) {}
+      }
+
+      if (isAlreadyExecuted) {
+        await prisma.scheduledTask.update({
+          where: { id: task.id },
+          data: { status: 'EXECUTADA' }
+        });
+        continue;
+      }
+
       // Update to ATRASADA
       await prisma.scheduledTask.update({
         where: { id: task.id },
