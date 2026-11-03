@@ -97,7 +97,7 @@ async function runDailyCron() {
         continue;
       }
 
-      // Check if point was already executed on or after this date
+      // Check if point was executed strictly on this exact date
       let isAlreadyExecuted = false;
       if (task.point?.lastPerformedAt) {
         try {
@@ -107,10 +107,27 @@ async function runDailyCron() {
             month: '2-digit',
             day: '2-digit'
           }).format(new Date(task.point.lastPerformedAt));
-          if (lastPerfStr >= date) {
+          if (lastPerfStr === date) {
             isAlreadyExecuted = true;
           }
         } catch (e) {}
+      }
+
+      if (!isAlreadyExecuted) {
+        const matchingExec = await prisma.execution.findFirst({
+          where: {
+            pointId: task.pointId,
+            tenantId: task.tenantId,
+            performedAt: {
+              gte: new Date(date + 'T00:00:00-03:00'),
+              lte: new Date(date + 'T23:59:59-03:00')
+            },
+            status: { in: ['EXECUTED', 'EXECUTADA', 'CONFIRMADA', 'CONCLUIDA'] }
+          }
+        });
+        if (matchingExec) {
+          isAlreadyExecuted = true;
+        }
       }
 
       if (isAlreadyExecuted) {
