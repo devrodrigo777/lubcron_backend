@@ -185,15 +185,6 @@ class ExecutionService {
         const isSuccess = ['EXECUTED', 'EXECUTADA', 'CONFIRMADA', 'CONCLUIDA'].includes((status || existingExecution.status || '').toUpperCase());
         if (isSuccess) {
           try {
-            await tx.scheduledTask.updateMany({
-              where: {
-                pointId,
-                tenantId,
-                date: { lte: dateToUse },
-                status: { in: ['PENDENTE', 'ATRASADA'] }
-              },
-              data: { status: 'EXECUTADA' }
-            });
             const existingSched = await tx.scheduledTask.findFirst({
               where: { pointId, date: dateToUse, tenantId }
             });
@@ -220,6 +211,18 @@ class ExecutionService {
         return existingExecution;
       }
 
+      // Extrair e respeitar unidade e lubrificante real da intervenção
+      let resolvedUnit = payload.lubricantUnit || payload.complementUnit || payload.quantityUnit;
+      if (!resolvedUnit && payload.quantity) {
+        const matchUnit = String(payload.quantity).match(/[a-zA-Z]+/g);
+        if (matchUnit && matchUnit.length > 0) {
+          resolvedUnit = matchUnit.join('').trim();
+        }
+      }
+      if (!resolvedUnit) {
+        resolvedUnit = point?.lubricant?.quantityUnit || point?.quantityUnit || 'g';
+      }
+
       // 1. Log the execution record (with historical price, total price, and manufacturer)
       const execution = await tx.execution.create({
         data: {
@@ -241,8 +244,8 @@ class ExecutionService {
           pointName: point?.name || 'Ponto de Lubrificação',
           equipmentName: point?.equipment?.name || 'Equipamento',
           areaName: point?.equipment?.area?.name || '',
-          lubricantName: point?.lubricant?.name || '',
-          lubricantUnit: point?.lubricant?.quantityUnit || point?.quantityUnit || 'g',
+          lubricantName: payload.lubricantName || point?.lubricant?.name || '',
+          lubricantUnit: resolvedUnit,
           manufacturer: matchedManufacturer,
           serviceType: matchedServiceType,
           activityType: matchedServiceType,
@@ -379,17 +382,17 @@ class ExecutionService {
           });
         }
 
-        // If execution succeeded, resolve any older pending or overdue scheduled tasks for this point
-        if (isSuccess) {
-          await tx.scheduledTask.updateMany({
-            where: {
-              pointId,
-              tenantId,
-              date: { lte: dateToUse },
-              status: { in: ['PENDENTE', 'ATRASADA'] }
-            },
-            data: { status: 'EXECUTADA' }
+        // Sincronizar tarefa específica por taskId se informado
+        if (payload.taskId && (!existingSched || existingSched.id !== payload.taskId)) {
+          const taskById = await tx.scheduledTask.findFirst({
+            where: { id: payload.taskId, tenantId }
           });
+          if (taskById) {
+            await tx.scheduledTask.update({
+              where: { id: taskById.id },
+              data: { status: mappedStatus }
+            });
+          }
         }
       } catch (err) {
         console.error('Erro ao sincronizar ScheduledTask em recordExecution:', err);
@@ -1431,18 +1434,15 @@ class ExecutionService {
       let alreadyExecuted = false;
       if (task.point?.lastPerformedAt) {
         const lastPerfDateStr = formatBahiaDate(task.point.lastPerformedAt);
-        if (lastPerfDateStr && lastPerfDateStr >= task.date) {
+        if (lastPerfDateStr && lastPerfDateStr === task.date) {
           alreadyExecuted = true;
         }
       }
 
       if (!alreadyExecuted && execDatesByPoint.has(task.pointId)) {
         const datesSet = execDatesByPoint.get(task.pointId);
-        for (const execDate of datesSet) {
-          if (execDate >= task.date) {
-            alreadyExecuted = true;
-            break;
-          }
+        if (datesSet.has(task.date)) {
+          alreadyExecuted = true;
         }
       }
 

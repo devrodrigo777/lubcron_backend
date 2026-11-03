@@ -36,7 +36,14 @@ class ExecutionController {
         activityType: req.body.activityType || req.body.serviceType,
         unitPrice: req.body.unitPrice ?? req.body.pricePerUnit,
         pricePerUnit: req.body.pricePerUnit ?? req.body.unitPrice,
-        manufacturer: req.body.manufacturer
+        manufacturer: req.body.manufacturer,
+        quantityUnit: req.body.quantityUnit || req.body.lubricantUnit || req.body.complementUnit,
+        lubricantUnit: req.body.lubricantUnit || req.body.complementUnit || req.body.quantityUnit,
+        lubricantName: req.body.lubricantName,
+        complementQuantity: req.body.complementQuantity,
+        complementUnit: req.body.complementUnit,
+        wasComplemented: req.body.wasComplemented,
+        taskId: req.body.taskId
       };
 
       if (!payload.pointId) {
