@@ -46,6 +46,20 @@ async function runDailyCron() {
   const todayStr = getBahiaDateToday();
   console.log(`[CRON] Data de referência (America/Bahia): ${todayStr}`);
 
+  // Prevenção atômica de concorrência com PostgreSQL Advisory Lock
+  const CRON_ADVISORY_LOCK_ID = 987654321;
+  let hasLock = false;
+  try {
+    const lockResult = await prisma.$queryRawUnsafe(`SELECT pg_try_advisory_lock(${CRON_ADVISORY_LOCK_ID}) as acquired;`);
+    hasLock = lockResult && lockResult[0] && (lockResult[0].acquired === true || lockResult[0].acquired === 1);
+    if (!hasLock) {
+      console.warn('[CRON] Outro processo do dailyCron já está em execução no momento. Execução concorrente ignorada com sucesso para evitar duplicidades.');
+      return;
+    }
+  } catch (lockErr) {
+    console.warn('[CRON] Aviso de advisory lock no banco (seguindo em modo padrão):', lockErr.message);
+  }
+
   try {
     // 1. Atualizar tarefas antigas pendentes para ATRASADA (ignorando feriados e dias não-úteis)
     console.log('[CRON] Buscando tarefas pendentes anteriores para análise de atraso...');
@@ -434,6 +448,13 @@ async function runDailyCron() {
     console.error('[CRON] Erro crítico ao executar rotina diária:', error);
     saveCronLog('ERROR', `Erro crítico: ${error.message || error}`, logLines);
   } finally {
+    if (hasLock) {
+      try {
+        await prisma.$queryRawUnsafe(`SELECT pg_advisory_unlock(${CRON_ADVISORY_LOCK_ID});`);
+      } catch (unlockErr) {
+        // silencioso
+      }
+    }
     if (require.main === module) {
       await prisma.$disconnect();
     }
