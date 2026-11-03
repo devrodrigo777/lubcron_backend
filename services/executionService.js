@@ -1,8 +1,30 @@
 const { prisma } = require('../config/db');
 
-async function filterHolidaysAndNonOperatingDays(tasks, tenantId) {
+// Reusable Bahia timezone formatter to avoid costly instantiations in hot loops
+const bahiaDateFormatter = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'America/Bahia',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit'
+});
+
+function formatBahiaDate(dateInput) {
+  if (!dateInput) return '';
+  if (typeof dateInput === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dateInput)) {
+    return dateInput;
+  }
+  try {
+    const d = dateInput instanceof Date ? dateInput : new Date(dateInput);
+    if (isNaN(d.getTime())) return '';
+    return bahiaDateFormatter.format(d);
+  } catch (e) {
+    return '';
+  }
+}
+
+async function filterHolidaysAndNonOperatingDays(tasks, tenantId, cachedTenant) {
   if (!tasks || tasks.length === 0) return [];
-  const tenant = await prisma.tenant.findUnique({
+  const tenant = cachedTenant || await prisma.tenant.findUnique({
     where: { id: tenantId },
     include: { holidays: true }
   });
@@ -519,7 +541,22 @@ class ExecutionService {
     });
   }
 
-  async getScheduledTasks(tenantId, { startDate, endDate }) {
+  async getScheduledTasks(tenantId, { startDate, endDate } = {}) {
+    let effectiveStartDate = startDate;
+    let effectiveEndDate = endDate;
+
+    // Safety fallback: if no dates provided, avoid downloading entire historical database
+    if (!effectiveStartDate && !effectiveEndDate) {
+      const now = new Date();
+      const past = new Date(now);
+      past.setDate(past.getDate() - 30);
+      const future = new Date(now);
+      future.setDate(future.getDate() + 60);
+      effectiveStartDate = formatBahiaDate(past);
+      effectiveEndDate = formatBahiaDate(future);
+      console.warn(`[ExecutionService] getScheduledTasks called without date boundaries for tenant ${tenantId}. Defaulting to safety window [${effectiveStartDate} to ${effectiveEndDate}].`);
+    }
+
     const where = { 
       tenantId,
       point: {
@@ -535,18 +572,18 @@ class ExecutionService {
         }
       }
     };
-    if (startDate && endDate) {
+    if (effectiveStartDate && effectiveEndDate) {
       where.date = {
-        gte: startDate,
-        lte: endDate
+        gte: effectiveStartDate,
+        lte: effectiveEndDate
       };
-    } else if (startDate) {
+    } else if (effectiveStartDate) {
       where.date = {
-        gte: startDate
+        gte: effectiveStartDate
       };
-    } else if (endDate) {
+    } else if (effectiveEndDate) {
       where.date = {
-        lte: endDate
+        lte: effectiveEndDate
       };
     }
     const tasks = await prisma.scheduledTask.findMany({
@@ -734,25 +771,17 @@ class ExecutionService {
   async getDashboardMetrics(tenantId) {
     const now = new Date();
     
+    // Pre-fetch tenant with holidays once for the whole dashboard calculation
+    const tenant = await prisma.tenant.findUnique({
+      where: { id: tenantId },
+      include: { holidays: true }
+    });
+    
     // 1. Total monitored assets & total points (filtering isDeleted: false, isActive: true)
-    const totalEquipments = await prisma.equipment.count({
-      where: {
-        tenantId,
-        isDeleted: false,
-        isActive: true,
-        area: {
-          isDeleted: false,
-          isActive: true
-        }
-      }
-    });
-
-    const totalPoints = await prisma.lubricationPoint.count({
-      where: {
-        tenantId,
-        isDeleted: false,
-        isActive: true,
-        equipment: {
+    const [totalEquipments, totalPoints, pointsList] = await Promise.all([
+      prisma.equipment.count({
+        where: {
+          tenantId,
           isDeleted: false,
           isActive: true,
           area: {
@@ -760,88 +789,10 @@ class ExecutionService {
             isActive: true
           }
         }
-      }
-    });
-
-    // 2. Fetch active lubrication points list
-    const pointsList = await prisma.lubricationPoint.findMany({
-      where: {
-        tenantId,
-        isDeleted: false,
-        isActive: true,
-        equipment: {
-          isDeleted: false,
-          isActive: true,
-          area: {
-            isDeleted: false,
-            isActive: true
-          }
-        }
-      },
-      select: { 
-        id: true, 
-        frequencyDays: true, 
-        lastPerformedAt: true, 
-        operationState: true,
-        startDate: true,
-        createdAt: true
-      }
-    });
-
-    // 3. Pending points count (where operationState !== 'PARADO' AND (lastPerformedAt is null OR exceeded the frequency limit))
-    const pendingPointsCount = pointsList.filter(p => {
-      if (!p.lastPerformedAt) return true;
-      const diffMs = now.getTime() - new Date(p.lastPerformedAt).getTime();
-      const diffDays = diffMs / (1000 * 60 * 60 * 24);
-      return diffDays >= p.frequencyDays;
-    }).length;
-
-    // Fetch executions, task actions, and scheduled tasks early for adherence and chart mapping
-    const allExecutions = await prisma.execution.findMany({
-      where: { tenantId },
-      select: { pointId: true, status: true, performedAt: true }
-    });
-
-    const allTaskActions = await prisma.taskAction.findMany({
-      where: { tenantId },
-      select: { pointId: true, action: true, date: true }
-    });
-
-    const latestAlerts = await prisma.equipmentAlert.findMany({
-      where: { tenantId },
-      orderBy: { triggeredAt: 'desc' },
-      take: 3
-    });
-
-    // Helper for Bahia timezone
-    const formatBahiaDate = (dateObj) => {
-      return new Intl.DateTimeFormat('en-CA', {
-        timeZone: 'America/Bahia',
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit'
-      }).format(dateObj);
-    };
-
-    const todayBahiaStr = formatBahiaDate(now);
-    const parts = todayBahiaStr.split('-');
-    const bYear = parseInt(parts[0], 10);
-    const bMonth = parseInt(parts[1], 10) - 1;
-    const bDay = parseInt(parts[2], 10);
-
-    // Calculate actual Adherence (Executed vs Non-Executed) for the weekly period (last 7 days)
-    const sevenDaysAgo = new Date(bYear, bMonth, bDay, 12, 0, 0, 0);
-    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
-    const sevenDaysAgoStr = formatBahiaDate(sevenDaysAgo);
-
-    const physicalTasks7DaysRaw = await prisma.scheduledTask.findMany({
-      where: {
-        tenantId,
-        date: {
-          gte: sevenDaysAgoStr,
-          lte: todayBahiaStr
-        },
-        point: {
+      }),
+      prisma.lubricationPoint.count({
+        where: {
+          tenantId,
           isDeleted: false,
           isActive: true,
           equipment: {
@@ -853,20 +804,160 @@ class ExecutionService {
             }
           }
         }
+      }),
+      // 2. Fetch active lubrication points list
+      prisma.lubricationPoint.findMany({
+        where: {
+          tenantId,
+          isDeleted: false,
+          isActive: true,
+          equipment: {
+            isDeleted: false,
+            isActive: true,
+            area: {
+              isDeleted: false,
+              isActive: true
+            }
+          }
+        },
+        select: { 
+          id: true, 
+          frequencyDays: true, 
+          lastPerformedAt: true, 
+          operationState: true,
+          startDate: true,
+          createdAt: true
+        }
+      })
+    ]);
+    
+    // 3. Pending points count (where operationState !== 'PARADO' AND (lastPerformedAt is null OR exceeded the frequency limit))
+    const pendingPointsCount = pointsList.filter(p => {
+      if (!p.lastPerformedAt) return true;
+      const diffMs = now.getTime() - new Date(p.lastPerformedAt).getTime();
+      const diffDays = diffMs / (1000 * 60 * 60 * 24);
+      return diffDays >= p.frequencyDays;
+    }).length;
+    
+    const todayBahiaStr = formatBahiaDate(now);
+    const parts = todayBahiaStr.split('-');
+    const bYear = parseInt(parts[0], 10);
+    const bMonth = parseInt(parts[1], 10) - 1;
+    const bDay = parseInt(parts[2], 10);
+    
+    // Calculate actual Adherence (Executed vs Non-Executed) for the weekly period (last 7 days)
+    const sevenDaysAgo = new Date(bYear, bMonth, bDay, 12, 0, 0, 0);
+    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+    const sevenDaysAgoStr = formatBahiaDate(sevenDaysAgo);
+    
+    // Prev adherence from 14 days ago to 7 days ago
+    const prev14Days = new Date(bYear, bMonth, bDay, 12, 0, 0, 0);
+    prev14Days.setDate(prev14Days.getDate() - 14);
+    const prev14DaysStr = formatBahiaDate(prev14Days);
+    const prev14DaysDate = new Date(`${prev14DaysStr}T00:00:00`);
+    
+    // Fetch executions, task actions, alerts and physical tasks in parallel - ONLY for the 14-day window!
+    const [allExecutions, allTaskActions, latestAlerts, physicalTasks7DaysRaw, physicalTasksPrev7DaysRaw] = await Promise.all([
+      prisma.execution.findMany({
+        where: { 
+          tenantId,
+          performedAt: {
+            gte: prev14DaysDate
+          }
+        },
+        select: { pointId: true, status: true, performedAt: true }
+      }),
+      prisma.taskAction.findMany({
+        where: { 
+          tenantId,
+          date: {
+            gte: prev14DaysStr
+          }
+        },
+        select: { pointId: true, action: true, date: true }
+      }),
+      prisma.equipmentAlert.findMany({
+        where: { tenantId },
+        orderBy: { triggeredAt: 'desc' },
+        take: 3
+      }),
+      prisma.scheduledTask.findMany({
+        where: {
+          tenantId,
+          date: {
+            gte: sevenDaysAgoStr,
+            lte: todayBahiaStr
+          },
+          point: {
+            isDeleted: false,
+            isActive: true,
+            equipment: {
+              isDeleted: false,
+              isActive: true,
+              area: {
+                isDeleted: false,
+                isActive: true
+              }
+            }
+          }
+        }
+      }),
+      prisma.scheduledTask.findMany({
+        where: {
+          tenantId,
+          date: {
+            gte: prev14DaysStr,
+            lt: sevenDaysAgoStr
+          },
+          point: {
+            isDeleted: false,
+            isActive: true,
+            equipment: {
+              isDeleted: false,
+              isActive: true,
+              area: {
+                isDeleted: false,
+                isActive: true
+              }
+            }
+          }
+        }
+      })
+    ]);
+    
+    // Build O(1) hash maps for high-speed lookups
+    const execsMap = new Map();
+    for (const exec of allExecutions) {
+      if (exec.performedAt) {
+        const execDateStr = formatBahiaDate(exec.performedAt);
+        execsMap.set(`${exec.pointId}_${execDateStr}`, exec);
       }
-    });
-
-    const physicalTasks7Days = await filterHolidaysAndNonOperatingDays(physicalTasks7DaysRaw, tenantId);
-
+    }
+    
+    const actionsMap = new Map();
+    for (const act of allTaskActions) {
+      if (act.date) {
+        actionsMap.set(`${act.pointId}_${act.date}`, act);
+      }
+    }
+    
+    const physicalTasks7Days = await filterHolidaysAndNonOperatingDays(physicalTasks7DaysRaw, tenantId, tenant);
+    const physicalTasksPrev7Days = await filterHolidaysAndNonOperatingDays(physicalTasksPrev7DaysRaw, tenantId, tenant);
+    
+    const physicalTasks7DaysMap = new Map();
+    for (const task of physicalTasks7Days) {
+      physicalTasks7DaysMap.set(`${task.pointId}_${task.date}`, task);
+    }
+    
     const hasPhysicalTasks7 = physicalTasks7Days.length > 0;
     let programadas7 = 0;
     let executadas7 = 0;
-
+    
     const activePointsList = pointsList;
-
+    
     if (hasPhysicalTasks7) {
       programadas7 = physicalTasks7Days.length;
-      executadas7 = physicalTasks7Days.filter(t => t.status === 'EXECUTADA').length;
+      executadas7 = physicalTasks7Days.filter(t => t.status === 'EXECUTADA' || t.status === 'EXECUTED').length;
     } else {
       // Math fallback for the last 7 days
       const sevenDays = [];
@@ -875,26 +966,26 @@ class ExecutionService {
         d.setDate(d.getDate() - i);
         sevenDays.push(formatBahiaDate(d));
       }
-
+      
       activePointsList.forEach(point => {
         const startBaseStr = point.startDate || '2024-01-01';
         const startBase = startBaseStr.includes('T') ? new Date(startBaseStr) : new Date(startBaseStr + 'T12:00:00');
         startBase.setHours(12, 0, 0, 0);
-
+        
         sevenDays.forEach(dStr => {
           const parts = dStr.split('-');
           const targetDay = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10), 12, 0, 0, 0);
-
+          
           const diffMs = targetDay.getTime() - startBase.getTime();
           const diffDays = Math.round(diffMs / 86400000);
-
+          
           if (diffDays >= 0) {
             const freq = point.frequencyDays || 30;
             if (diffDays % freq === 0) {
               programadas7++;
-
-              const exec = allExecutions.find(e => e.pointId === point.id && formatBahiaDate(e.performedAt) === dStr);
-              if (exec && exec.status === 'EXECUTED') {
+              
+              const exec = execsMap.get(`${point.id}_${dStr}`);
+              if (exec && (exec.status === 'EXECUTED' || exec.status === 'EXECUTADA')) {
                 executadas7++;
               }
             }
@@ -902,47 +993,18 @@ class ExecutionService {
         });
       });
     }
-
+    
     const currentAdherence = programadas7 > 0 
       ? Math.round((executadas7 / programadas7) * 100) 
       : 100;
-
-    // Prev adherence from 14 days ago to 7 days ago
-    const prev14Days = new Date(bYear, bMonth, bDay, 12, 0, 0, 0);
-    prev14Days.setDate(prev14Days.getDate() - 14);
-    const prev14DaysStr = formatBahiaDate(prev14Days);
-
-    const physicalTasksPrev7DaysRaw = await prisma.scheduledTask.findMany({
-      where: {
-        tenantId,
-        date: {
-          gte: prev14DaysStr,
-          lt: sevenDaysAgoStr
-        },
-        point: {
-          isDeleted: false,
-          isActive: true,
-          equipment: {
-            isDeleted: false,
-            isActive: true,
-            area: {
-              isDeleted: false,
-              isActive: true
-            }
-          }
-        }
-      }
-    });
-
-    const physicalTasksPrev7Days = await filterHolidaysAndNonOperatingDays(physicalTasksPrev7DaysRaw, tenantId);
-
+    
     const hasPhysicalPrev = physicalTasksPrev7Days.length > 0;
     let programadasPrev = 0;
     let executadasPrev = 0;
-
+    
     if (hasPhysicalPrev) {
       programadasPrev = physicalTasksPrev7Days.length;
-      executadasPrev = physicalTasksPrev7Days.filter(t => t.status === 'EXECUTADA').length;
+      executadasPrev = physicalTasksPrev7Days.filter(t => t.status === 'EXECUTADA' || t.status === 'EXECUTED').length;
     } else {
       const prevSevenDays = [];
       for (let i = 13; i > 6; i--) {
@@ -950,26 +1012,26 @@ class ExecutionService {
         d.setDate(d.getDate() - i);
         prevSevenDays.push(formatBahiaDate(d));
       }
-
+      
       activePointsList.forEach(point => {
         const startBaseStr = point.startDate || '2024-01-01';
         const startBase = startBaseStr.includes('T') ? new Date(startBaseStr) : new Date(startBaseStr + 'T12:00:00');
         startBase.setHours(12, 0, 0, 0);
-
+        
         prevSevenDays.forEach(dStr => {
           const parts = dStr.split('-');
           const targetDay = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10), 12, 0, 0, 0);
-
+          
           const diffMs = targetDay.getTime() - startBase.getTime();
           const diffDays = Math.round(diffMs / 86400000);
-
+          
           if (diffDays >= 0) {
             const freq = point.frequencyDays || 30;
             if (diffDays % freq === 0) {
               programadasPrev++;
-
-              const exec = allExecutions.find(e => e.pointId === point.id && formatBahiaDate(e.performedAt) === dStr);
-              if (exec && exec.status === 'EXECUTED') {
+              
+              const exec = execsMap.get(`${point.id}_${dStr}`);
+              if (exec && (exec.status === 'EXECUTED' || exec.status === 'EXECUTADA')) {
                 executadasPrev++;
               }
             }
@@ -977,73 +1039,41 @@ class ExecutionService {
         });
       });
     }
-
+    
     const prevAdherence = programadasPrev > 0
       ? Math.round((executadasPrev / programadasPrev) * 100)
       : 100;
-
+    
     const percentageComparison = currentAdherence - prevAdherence;
-
+    
     // Light points status summary
     const activePoints = activePointsList.length;
     const stoppedPoints = pointsList.filter(p => p.operationState === 'PARADO').length;
-
-    const execsMap = {};
-    allExecutions.forEach(exec => {
-      const execDateStr = formatBahiaDate(exec.performedAt);
-      execsMap[`${exec.pointId}_${execDateStr}`] = exec;
-    });
-
-    const execsByPointInRange = {};
-    allExecutions.forEach(exec => {
-      const execDateStr = formatBahiaDate(exec.performedAt);
-      if (!execsByPointInRange[exec.pointId]) {
-        execsByPointInRange[exec.pointId] = [];
-      }
-      execsByPointInRange[exec.pointId].push(exec);
-    });
-
-    const actionsMap = {};
-    allTaskActions.forEach(act => {
-      actionsMap[`${act.pointId}_${act.date}`] = act;
-    });
-
+    
     // 6. Adherence by day for the last 7 days based on physical ScheduledTask + dynamic fallback
-    const physicalTasksRaw = await prisma.scheduledTask.findMany({
-      where: {
-        tenantId,
-        date: {
-          gte: sevenDaysAgoStr,
-          lte: todayBahiaStr
-        }
-      }
-    });
-
-    const physicalTasks = await filterHolidaysAndNonOperatingDays(physicalTasksRaw, tenantId);
-
     const adherenceByDay = [];
     for (let i = 6; i >= 0; i--) {
       const d = new Date(bYear, bMonth, bDay, 12, 0, 0, 0);
       d.setDate(d.getDate() - i);
       
       const dStr = formatBahiaDate(d);
-
+      
       let plannedToday = 0;
       let executedToday = 0;
       let reprogrammedToday = 0;
       let canceledToday = 0;
-
+      
       // 1. Calculate how many active points are scheduled on this day (physical or math fallback)
       for (const p of activePointsList) {
-        const physicalTask = physicalTasks.find(t => t.pointId === p.id && t.date === dStr);
-
+        const physicalTask = physicalTasks7DaysMap.get(`${p.id}_${dStr}`);
+        
         if (physicalTask) {
           plannedToday++;
-          if (physicalTask.status === 'EXECUTADA') {
+          if (physicalTask.status === 'EXECUTADA' || physicalTask.status === 'EXECUTED') {
             executedToday++;
-          } else if (physicalTask.status === 'REPROGRAMADA') {
+          } else if (physicalTask.status === 'REPROGRAMADA' || physicalTask.status === 'REPROGRAMMED') {
             reprogrammedToday++;
-          } else if (physicalTask.status === 'CANCELADA') {
+          } else if (physicalTask.status === 'CANCELADA' || physicalTask.status === 'CANCELED') {
             canceledToday++;
           }
         } else {
@@ -1051,25 +1081,25 @@ class ExecutionService {
           const startBaseStr = p.startDate || '2024-01-01';
           const startBase = startBaseStr.includes('T') ? new Date(startBaseStr) : new Date(startBaseStr + 'T12:00:00');
           startBase.setHours(12, 0, 0, 0);
-
+          
           const targetDay = new Date(d);
           targetDay.setHours(12, 0, 0, 0);
-
+          
           const diffMs = targetDay.getTime() - startBase.getTime();
           const diffDays = Math.round(diffMs / 86400000);
-
+          
           if (diffDays >= 0) {
             const freq = p.frequencyDays || 30;
             if (diffDays % freq === 0) {
               plannedToday++;
-
-              // Check if we have an execution on this day
-              const exec = allExecutions.find(e => e.pointId === p.id && formatBahiaDate(e.performedAt) === dStr);
-              if (exec && exec.status === 'EXECUTED') {
+              
+              // Check if we have an execution on this day via O(1) Map
+              const exec = execsMap.get(`${p.id}_${dStr}`);
+              if (exec && (exec.status === 'EXECUTED' || exec.status === 'EXECUTADA')) {
                 executedToday++;
               } else {
-                // Check if we had a task action
-                const act = allTaskActions.find(a => a.pointId === p.id && a.date === dStr);
+                // Check if we had a task action via O(1) Map
+                const act = actionsMap.get(`${p.id}_${dStr}`);
                 if (act) {
                   if (act.action === 'CANCEL') {
                     canceledToday++;
@@ -1082,19 +1112,17 @@ class ExecutionService {
           }
         }
       }
-
-      // If physical tasks are present, executedToday, reprogrammedToday, canceledToday are already handled above.
-      // But we can also overlay physical database entries with any active table records to be absolutely bulletproof.
-      const hasPhysicalTasksForDay = physicalTasks.some(t => t.date === dStr);
+      
+      // If no physical tasks recorded for this day, check fallback executions and actions
+      const hasPhysicalTasksForDay = physicalTasks7Days.some(t => t.date === dStr);
       if (!hasPhysicalTasksForDay) {
-        // Fallback checks from allExecutions and allTaskActions
         allExecutions.forEach(exec => {
           const execDateStr = formatBahiaDate(exec.performedAt);
-          if (execDateStr === dStr && exec.status === 'EXECUTED') {
+          if (execDateStr === dStr && (exec.status === 'EXECUTED' || exec.status === 'EXECUTADA')) {
             executedToday++;
           }
         });
-
+        
         allTaskActions.forEach(act => {
           if (act.date === dStr) {
             if (act.action === 'CANCEL') {
@@ -1105,7 +1133,7 @@ class ExecutionService {
           }
         });
       }
-
+      
       const adherence = plannedToday > 0 ? Math.round((executedToday / plannedToday) * 100) : 100;
       adherenceByDay.push({
         date: dStr,
@@ -1116,7 +1144,7 @@ class ExecutionService {
         canceled: canceledToday
       });
     }
-
+    
     return {
       totalEquipments,
       totalPoints,
